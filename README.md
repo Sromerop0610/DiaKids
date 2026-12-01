@@ -104,3 +104,7 @@ https://github.com/Sromerop0610/ProyectoOptativa/blob/main/docs/CONTRATO.md
 ## Enlace a la propuesta
 
 https://github.com/Sromerop0610/ProyectoOptativa/tree/main/docs/propuesta
+
+## Backlog y plan de sprints
+
+La propuesta de issues, iteraciones y mapa de datos está en [docs/BACKLOG-Y-PLAN.md](docs/BACKLOG-Y-PLAN.md). Es un borrador local pendiente de revisión del Product Owner y de trasladar al GitHub Project.
