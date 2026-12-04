@@ -1,13 +1,14 @@
-import express from 'express';
-import healthRouter from './routes/health.js';
-import { notFound } from './middlewares/notFound.middleware.js';
-import { errorHandler } from './middlewares/errorHandler.middleware.js';
+import express from "express";
+import { errorHandler, notFound } from "./middlewares/errorHandler.js";
+import { createHealthRoutes } from "./routes/healthRoutes.js";
 
-const app = express();
+export function createApp(database) {
+  const app = express();
 
-app.use(express.json());
-app.use('/api/health', healthRouter);
-app.use(notFound);
-app.use(errorHandler);
+  app.use(express.json());
+  app.use("/api", createHealthRoutes(database));
+  app.use(notFound);
+  app.use(errorHandler);
 
-export default app;
+  return app;
+}
