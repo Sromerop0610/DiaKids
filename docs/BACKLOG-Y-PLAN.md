@@ -1,28 +1,39 @@
 # Backlog y plan de sprints · DiaKids
 
-**Estado:** propuesta lista para revisar en planning y trasladar al GitHub Project.  
-**IDs DKS:** identificadores de borrador, no son números de issue de GitHub.  
-**Equipo:** Sara (Frontend Lead), Dayron (Backend Lead), Abel (Database Manager), Jesús (QA y despliegue). El responsable indicado es una sola persona; los demás pueden apoyar y revisar.
+**Estado:** borrador local listo para revisión del Product Owner y del equipo; todavía no son issues ni campos actualizados en GitHub.
+**Revisado:** 8 de diciembre de 2026.
+**Fuentes:** `docs/propuesta/02-viabilidad-tecnica.md`, `docs/propuesta/03-objetivos-y-alcance.md`, `docs/propuesta/04-recursos.md` y calendario oficial de [Sprints](https://ies-rafael-alberti.github.io/DAWFS-26-27/proyectos/sprints/index.html#calendario).
 
-**Tablero del equipo:** [GitHub Projects · DiaKids](https://github.com/users/Sromerop0610/projects/4)
+## Alcance del MVP
 
-## Alcance priorizado
+El MVP se limita a los requisitos marcados **MUST** en la propuesta y al recorrido mínimo que esta describe:
 
-El MVP se basa en `docs/propuesta/02-viabilidad-tecnica.md` y `docs/propuesta/03-objetivos-y-alcance.md`:
+1. Cuentas e inicio de sesión para niño/a y tutor, con permisos por rol.
+2. Creación del perfil infantil por el tutor y vínculo autorizado tutor-menor.
+3. Registro manual de glucosa.
+4. Registro de comidas y de los datos nutricionales que se usarán en el cálculo.
+5. Configuración de los parámetros de cálculo por el tutor.
+6. Flujo de cálculo de bolus para el niño/a, con confirmación explícita antes de guardar el resultado.
+7. El recorrido incluye que el tutor consulte los registros del menor. La propuesta lo etiqueta **SHOULD** en su lista de requisitos, pero también lo incluye en el «recorrido mínimo». Por decisión del solicitante, se incluye en este plan del MVP y se deja esa discrepancia pendiente de ratificación del Product Owner en el tablero.
+8. Las pantallas, API, persistencia, permisos y casos de error forman parte de cada funcionalidad vertical; no se planifican como tareas separadas por capa.
 
-1. Cuentas de niño/a y tutor, perfiles infantiles y vínculo autorizado entre ellos.
-2. Registro manual de glucosa y comidas.
-3. Parámetros de cálculo configurados por el tutor y flujo de cálculo, confirmación y registro de bolus.
-4. Consulta del historial del menor por su tutor.
-5. Interfaz web mobile-first, control de permisos y pruebas.
+**Bloqueo de seguridad clínica:** el cálculo aparece como MUST, pero la propuesta no especifica una fórmula aprobada, sus unidades, límites ni fuente clínica. Se planifica primero una decisión y revisión documentada. No se debe mostrar, guardar ni simular una dosis real hasta aprobarla y disponer de casos de prueba revisados. La funcionalidad de cálculo queda condicionada a esa aprobación.
 
-**No entra en este plan:** integración con sensores o bombas, app nativa, push/SMS/email, diagnóstico o recomendación médica automática, ni avatar/desbloqueables. El quiz educativo aparece como futuro/COULD en un documento y como objetivo de validación en otro; se deja como *stretch* hasta que el Product Owner confirme alcance y capacidad. Los recordatorios in-app y el resumen semanal son SHOULD, no deben retrasar el MVP.
+**Fuera del MVP de este plan:** cuestionarios/contenido educativo (COULD), recordatorios y alertas (SHOULD), informes semanales (SHOULD), avatares/recompensas (WON'T), sensores o bombas, notificaciones externas y diagnósticos o recomendaciones médicas. No se incorporan funcionalidades opcionales como si estuvieran acordadas.
 
-## Calendario y campo Sprint
+## Estado remoto comprobable y límite de acceso
 
-Configurar en el GitHub Project el campo de iteración **Sprint** con estos valores. Cada sprint cierra a las 23:59 del último día:
+El repositorio remoto es `Sromerop0610/DiaKids`. La lista pública de issues permite comprobar que la issue abierta **#66, «configuracion de estructura y servidor»**, está asignada a Jesús, en Todo y sin descripción; no es la tarea de automatización pedida. También aparecen la #65 de protección de ramas y la #54 de seguimiento del proyecto. La #63 de backlog figura cerrada, pero no contiene las historias del MVP como issues funcionales.
 
-| Iteración | Fechas |
+La página de GitHub Projects solicita iniciar sesión en esta sesión. No se ha podido leer el campo de iteración, sus fechas existentes ni el contenido completo del tablero. No se han creado issues, editado issues remotas, cambiado asignaciones, etiquetas, prioridades ni iteraciones. Las propuestas siguientes están redactadas localmente para copiar/revisar en GitHub; antes de crear historias hay que cotejarlas otra vez con el tablero y evitar duplicados.
+
+La issue técnica «Automatizar las comprobaciones del proyecto» no aparece en la lista pública de issues abiertas consultada y queda preparada aquí como primera tarea del sprint 2. La issue #66 no se ha sobrescrito ni cerrado.
+
+> **Aviso de calendario:** según la fecha de esta revisión (8/12/2026), el sprint 2 oficial termina hoy. Se conservan las fechas oficiales solicitadas, pero el Product Owner debe confirmar en GitHub si las issues aún pueden entrar en esa iteración o si hay que replanificarlas. No se ha cambiado el tablero.
+
+## Calendario oficial
+
+| Iteración | Fechas oficiales |
 |---|---|
 | Sprint 2 | mié 2/12/2026 – mar 8/12/2026 |
 | Sprint 3 | mié 9/12/2026 – mar 15/12/2026 |
@@ -33,263 +44,217 @@ Configurar en el GitHub Project el campo de iteración **Sprint** con estos valo
 | Sprint 8 | vie 29/1/2027 – jue 4/2/2027 |
 | Sprint 9 | vie 5/2/2027 – jue 11/2/2027 |
 
-Cada issue debe tener una única persona asignada, prioridad, etiqueta (`feature`, `quality`, `security` o `stretch`) e iteración `Sprint`. No asignar una issue a más de un sprint. El sprint 9 queda para errores, pruebas y documentación: no se empieza funcionalidad nueva.
+Se toman del [calendario oficial](https://ies-rafael-alberti.github.io/DAWFS-26-27/proyectos/sprints/index.html#calendario), incluido el sprint 4 extendido hasta el 7/1. Hay que comprobar que coinciden con las iteraciones configuradas en GitHub antes de asignarles issues.
 
-## Issues listas para el Sprint 2
+## Issues propuestas para el sprint 2
 
-Estas cuatro issues son la propuesta para empezar el miércoles 2/12. Las estimaciones son iniciales: ajustarlas en planning y dividir cualquier trabajo que pase de cuatro horas. La CI va primero, como pide el calendario del curso.
+Las tres propuestas siguientes son el orden de trabajo: primero automatización y luego funcionalidades completas. Responsables y estimaciones son propuestas para que el equipo las confirme en planning. Cada funcionalidad incluye pantalla, API y MongoDB; se debe reducir/dividir el alcance en cortes verticales si la estimación acordada supera cuatro horas.
 
-### DKS-S2-01 · Automatizar comprobaciones de cliente y servidor
-- **Tipo:** Tarea técnica · **Prioridad:** bloqueante · **Responsable:** Jesús · **Sprint:** 2
-- **Qué hay que hacer:** Añadir GitHub Actions para ejecutar `npm ci`, `npm run lint` y `npm test` en `client/` y `server/` al abrir o actualizar un PR.
-- **Hecha cuando:** Los cuatro comandos se ejecutan en CI; un fallo hace fallar el workflow; un PR verde muestra las comprobaciones superadas.
-- **Error:** Una dependencia o prueba que falle deja el check rojo y explica qué comando falló; no se marca verde ocultando el error.
-- **Estimación:** 2–4 h.
+### DKS-S2-00 · Automatizar las comprobaciones del proyecto
 
-### DKS-S2-02 · Registrar e iniciar sesión con roles de niño y tutor
-- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Abel · **Sprint:** 2
-- **Quién / qué necesita:** Niño/a y tutor necesitan una cuenta propia e iniciar sesión para que sus datos y permisos estén separados.
-- **Hecha cuando:** Se puede registrar e iniciar sesión como ambos roles; el servidor valida los datos y la contraseña se almacena con hash, nunca en texto claro; las rutas protegidas identifican al usuario y su rol.
-- **Error:** Credenciales incorrectas o datos inválidos no crean sesión ni revelan si una cuenta concreta existe; una ruta protegida sin sesión responde 401 y un rol no autorizado, 403.
-- **Dependencias:** DKS-S2-01. Acordar mecanismo de sesión/token y guardar secretos solo en variables de entorno.
-- **Estimación:** 3–4 h; dividir en autenticación y permisos si excede el límite.
+- **Plantilla:** Tarea.
+- **Prioridad propuesta:** primera tarea técnica / bloqueante para integrar PR.
+- **Responsable sugerido:** Jesús (QA y despliegue).
+- **Iteración propuesta:** Sprint 2.
+- **Etiquetas sugeridas:** `quality`.
+- **Qué hay que hacer:** Añadir un workflow de GitHub Actions que, al abrir y actualizar un PR, ejecute en `client/` y `server/` `npm ci`, `npm run lint` y `npm test`. No debe ocultar ni ignorar fallos.
+- **Cómo se sabe que está hecho:** los comandos de ambas partes aparecen como checks del PR; un fallo de instalación, lint o pruebas deja el workflow en rojo; un workflow correcto termina en verde.
+- **Caso de error:** una dependencia o prueba que falla hace fallar el check correspondiente y deja visible qué trabajo falló.
+- **Estimación inicial:** 2–4 h, a confirmar en planning.
 
-### DKS-S2-03 · Crear perfil infantil y vincularlo con su tutor
-- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Dayron · **Sprint:** 2
-- **Quién / qué necesita:** Un tutor necesita crear el perfil del menor y obtener acceso autorizado a sus datos.
-- **Hecha cuando:** El perfil queda ligado a una cuenta infantil; se crea una relación tutor-menor consultable por el servidor; solo un tutor autorizado puede leerla o gestionarla.
-- **Error:** Un vínculo inválido, caducado o ya utilizado se rechaza; usuarios ajenos no pueden consultar ni vincular el perfil.
-- **Dependencias:** DKS-S2-02. **Decisión para el planning:** aprobar el mecanismo de vínculo. Recomendación: invitación/código de un solo uso con caducidad; no confiar en un `childId` enviado por el navegador como prueba de permiso.
-- **Estimación:** 3–4 h.
+### DKS-S2-01 · Crear cuenta e iniciar sesión como niño/a o tutor
 
-### DKS-S2-04 · Crear pantallas responsive de acceso y alta de perfiles
-- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Sara · **Sprint:** 2
-- **Quién / qué necesita:** Niño/a y tutor necesitan entrar y completar el alta desde un móvil con instrucciones claras.
-- **Hecha cuando:** Hay formularios de alta e inicio de sesión para ambos perfiles; validación y mensajes accesibles; tras autenticarse se muestra el estado/perfil correcto y no una pantalla en blanco.
-- **Error:** Errores de validación, credenciales incorrectas y API no disponible muestran mensajes comprensibles, conservan lo que sea seguro conservar y permiten reintentar.
-- **Dependencias:** DKS-S2-02 y DKS-S2-03; usar mocks hasta que las rutas estén integradas.
-- **Estimación:** 3–4 h.
+- **Plantilla:** Funcionalidad (`.github/ISSUE_TEMPLATE/funcionalidad.md`).
+- **Prioridad propuesta:** MUST.
+- **Responsable sugerido:** Abel (Database Manager).
+- **Iteración propuesta:** Sprint 2.
+- **Etiquetas sugeridas:** `feature`, `security`.
+- **Quién lo necesita:** El niño/a y su padre, madre o tutor.
+- **Qué necesita:** Como niño/a o tutor, necesito crear mi cuenta e iniciar sesión con mi rol para acceder a las pantallas y datos que me corresponden.
+- **Criterios de aceptación:**
+  - [ ] El alta y el inicio de sesión funcionan desde la interfaz responsive y están respaldados por rutas de Express y persistencia MongoDB.
+  - [ ] El servidor valida los datos, almacena la contraseña con hash y crea una sesión/autenticación segura usando el mecanismo acordado por el equipo.
+  - [ ] La sesión identifica el rol en el servidor; cada rol llega a su inicio y las rutas protegidas no confían en un rol enviado por el navegador.
+  - [ ] La persona puede cerrar la sesión; la contraseña y los secretos nunca aparecen en respuestas ni logs.
+- **Caso de error:** datos inválidos, credenciales incorrectas o API no disponible muestran un mensaje recuperable y no crean sesión. Una petición anónima recibe 401 y un rol sin permiso, 403.
+- **Dependencias:** DKS-S2-00; decisión del equipo sobre mecanismo de sesión y almacenamiento de secretos.
+- **Estimación inicial:** 2–4 h, a confirmar en planning.
 
-## Backlog propuesto por sprint
+### DKS-S2-02 · Crear el perfil infantil y vincularlo con su tutor
 
-Los detalles de cada historia siguen el formato de la plantilla **Funcionalidad** (quién, qué necesita, criterios de aceptación y caso de error). Las tareas de infraestructura pueden usar la plantilla **Tarea**.
+- **Plantilla:** Funcionalidad.
+- **Prioridad propuesta:** MUST.
+- **Responsable sugerido:** Dayron (Backend Lead).
+- **Iteración propuesta:** Sprint 2.
+- **Etiquetas sugeridas:** `feature`, `security`.
+- **Quién lo necesita:** Un tutor y el niño/a a su cargo.
+- **Qué necesita:** Como tutor, necesito crear el perfil infantil y establecer un vínculo autorizado para que el menor pueda usar la aplicación y yo pueda acompañar su seguimiento.
+- **Criterios de aceptación:**
+  - [ ] El tutor crea el perfil desde una pantalla y queda persistido en MongoDB, asociado a la cuenta infantil correspondiente.
+  - [ ] El vínculo tutor-menor se crea mediante el mecanismo que apruebe el Product Owner; el equipo documenta cómo se autoriza, caduca/revoca si corresponde y evita reutilización.
+  - [ ] El servidor comprueba identidad, rol y vínculo en cada operación protegida; conocer o enviar un identificador de menor no concede acceso.
+  - [ ] El menor y el tutor ven el perfil/vínculo correcto en sus pantallas.
+- **Caso de error:** una invitación/vinculación inválida, caducada o ya utilizada, un perfil duplicado o una petición de un usuario ajeno se rechaza sin revelar datos del menor.
+- **Dependencias:** DKS-S2-01. Decidir el mecanismo de vinculación antes de implementarlo; no asumir que pasar un `childId` basta como autorización.
+- **Estimación inicial:** 2–4 h, a confirmar en planning.
 
-### Sprint 3 · Registro manual de glucosa y comidas
+## Plan de sprints 2–9
 
-#### DKS-S3-01 · Guardar una lectura manual de glucosa
-- **Responsable:** Dayron · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** El niño/a necesita guardar una lectura para consultar su registro.
-- **Aceptación:** Guarda valor, unidad y fecha/hora; cada lectura referencia al menor y al autor; solo el menor titular o un tutor vinculado puede crearla; aparece en la API y persiste tras reiniciar.
-- **Error:** Rechaza valores vacíos/no numéricos, unidad ausente y usuarios sin permiso; no persiste el dato rechazado.
-- **Dependencias:** DKS-S2-02, DKS-S2-03. **Estimación:** 2–4 h.
+Las funcionalidades de este plan son cortes verticales. Cada una debe terminar con interfaz, API y persistencia integradas; quien figure como responsable es una sola persona propuesta y el equipo puede revisar/apoyar.
 
-#### DKS-S3-02 · Registrar glucosa desde una pantalla móvil
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** El niño/a necesita introducir una lectura de forma sencilla desde el móvil.
-- **Aceptación:** Formulario con unidad explícita, validación, confirmación de guardado y lectura accesible con teclado/lector.
-- **Error:** Si el servidor falla o rechaza el dato, se informa sin mostrar éxito falso ni perder silenciosamente lo escrito.
-- **Dependencias:** DKS-S3-01. **Estimación:** 2–4 h.
+### Sprint 2 · Identidad y vínculo familiar
 
-#### DKS-S3-03 · Mantener un catálogo inicial de alimentos y guardar comidas
-- **Responsable:** Abel · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** El niño/a necesita anotar alimentos e hidratos asociados a una comida.
-- **Aceptación:** Una comida conserva hora, autor, menor, porciones y una instantánea del nombre y carbohidratos usados; el historial no cambia si después se edita el catálogo; la fuente/criterio de los datos del catálogo queda documentada.
-- **Error:** No acepta porciones o carbohidratos no válidos ni permite crear registros para menores ajenos.
-- **Dependencias:** DKS-S2-03. **Estimación:** 3–4 h.
+Trabajo: DKS-S2-00, DKS-S2-01 y DKS-S2-02, en ese orden. Al cierre debe poderse crear una cuenta, entrar con el rol correcto y acceder al perfil infantil autorizado. La capacidad del sprint debe revisarse por la fecha de revisión indicada arriba.
 
-#### DKS-S3-04 · Elegir alimentos y guardar una comida
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** El niño/a necesita seleccionar alimentos y cantidades con controles visuales y claros.
-- **Aceptación:** Permite añadir/quitar alimentos, revisar el resumen y confirmar; muestra confirmación solo tras respuesta satisfactoria.
-- **Error:** Catálogo vacío, entrada inválida o API no disponible producen mensajes y permiten corregir o reintentar.
-- **Dependencias:** DKS-S3-03. **Estimación:** 2–4 h.
+### Sprint 3 · Registro manual de glucosa
 
-### Sprint 4 · Parámetros del tutor y cálculo seguro
+#### DKS-S3-01 · Registrar una lectura de glucosa
 
-#### DKS-S4-01 · Configurar parámetros por perfil infantil
-- **Responsable:** Abel · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
-- **Quién / qué:** Un tutor autorizado necesita configurar los parámetros de cálculo del menor a su cargo.
-- **Aceptación:** Parámetros ligados a un menor; solo tutores vinculados pueden crear/editar; cada cambio conserva autor y fecha/versión; unidades y campos se validan en servidor.
-- **Error:** Un menor ajeno, datos incompletos o valores inválidos no producen cambios.
-- **Dependencias:** DKS-S2-03. **Estimación:** 3–4 h.
+- **Plantilla:** Funcionalidad · **Prioridad:** MUST · **Responsable sugerido:** Dayron · **Etiqueta:** `feature` · **Iteración:** Sprint 3.
+- **Quién lo necesita:** El niño/a (y su tutor vinculado, para acompañarlo).
+- **Qué necesita:** Como niño/a, quiero introducir una lectura de glucosa para que quede guardada en mi seguimiento.
+- **Criterios de aceptación:**
+  - [ ] Una pantalla móvil permite introducir valor, unidad y momento de la lectura; confirma el guardado solo tras una respuesta satisfactoria.
+  - [ ] La API valida y guarda el registro en MongoDB asociado al menor y al autor de la operación.
+  - [ ] Solo el menor titular o una persona tutora vinculada puede acceder a la operación.
+- **Caso de error:** valor vacío/no numérico, unidad ausente, sesión inválida, usuario sin vínculo o fallo del servidor no guardan datos ni muestran éxito; se informa de cómo corregir/reintentar.
+- **Dependencias:** DKS-S2-01 y DKS-S2-02. **Estimación inicial:** 2–4 h.
 
-#### DKS-S4-02 · Acordar y probar la regla de cálculo antes de implementarla
-- **Responsable:** Dayron · **Prioridad:** bloqueante para el cálculo · **Etiqueta:** `security`
-- **Quién / qué:** El equipo necesita una regla explícita y verificable para que la aplicación no invente una dosis.
-- **Aceptación:** Product Owner y equipo documentan la fórmula, unidades, límites y fuente profesional fiable; hay casos de prueba revisados independientemente; no se habilita el cálculo con datos clínicos reales antes de esa revisión.
-- **Error:** Si faltan parámetros o hay unidades incompatibles, se detiene el cálculo y se explica qué falta; nunca se ofrece una cifra por defecto.
-- **Dependencias:** DKS-S4-01. **Decisión obligatoria:** no asumir factores ni valores médicos desde el código o esta planificación. **Estimación:** 2–4 h de investigación y validación del equipo.
+### Sprint 4 · Registro de comidas y nutrición
 
-#### DKS-S4-03 · Implementar el servicio de cálculo aprobado
-- **Responsable:** Dayron · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
-- **Quién / qué:** El niño/a necesita que el servidor calcule usando únicamente la regla y parámetros acordados por el equipo.
-- **Aceptación:** El cálculo usa la versión de parámetros del menor; la lógica está aislada y tiene pruebas con casos de referencia revisados; el servidor valida unidades, límites y permiso, y no acepta una cifra calculada por el navegador como resultado válido.
-- **Error:** Sin parámetros, con configuración desactualizada o datos fuera de los límites acordados, rechaza el cálculo y no devuelve una dosis parcial ni por defecto.
-- **Dependencias:** DKS-S4-01 y aprobación completa de DKS-S4-02. Si la regla no se valida, no se implementa ni se simula el cálculo.
-- **Estimación:** 3–4 h tras validar la regla.
+#### DKS-S4-01 · Registrar una comida con sus datos nutricionales
 
-#### DKS-S4-04 · Mostrar el flujo visual de cálculo al menor
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** El niño/a necesita introducir los datos acordados y revisar el resultado de forma clara antes de confirmarlo.
-- **Aceptación:** Interfaz paso a paso, unidades visibles, resumen de entradas y parámetros utilizados; no se presenta la cifra como diagnóstico ni recomendación médica.
-- **Error:** Si faltan datos, el servidor no está disponible o rechaza el cálculo, no se muestra un resultado anterior como si fuera actual.
-- **Dependencias:** DKS-S4-03. **Estimación:** 3–4 h.
+- **Plantilla:** Funcionalidad · **Prioridad:** MUST · **Responsable sugerido:** Sara · **Etiqueta:** `feature` · **Iteración:** Sprint 4.
+- **Quién lo necesita:** El niño/a y el tutor vinculado.
+- **Qué necesita:** Como niño/a, quiero anotar una comida y sus datos nutricionales para conservar lo que he comido y disponer de los datos previstos para el cálculo.
+- **Criterios de aceptación:**
+  - [ ] La interfaz permite anotar la comida, alimento(s), cantidad y datos nutricionales introducidos; no depende de un catálogo o fuente de alimentos que la propuesta no haya acordado.
+  - [ ] La API valida y guarda la comida en MongoDB ligada al menor y al autor.
+  - [ ] El historial conserva una instantánea de los nombres/cantidades/valores nutricionales usados al registrar esa comida.
+- **Caso de error:** cantidades o valores ausentes/no válidos, usuario no autorizado o API caída no crean el registro y se muestran como error recuperable.
+- **Dependencias:** DKS-S2-01 y DKS-S2-02. En planning, acordar cómo se expresan las unidades sin inventar datos del catálogo. **Estimación inicial:** 2–4 h.
 
-#### DKS-S4-05 · Confirmar y guardar el cálculo en el historial
-- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `feature`, `quality`
-- **Quién / qué:** El usuario necesita decidir explícitamente si guardar el cálculo realizado.
-- **Aceptación:** No se guarda antes de confirmación; al confirmar se conserva el menor, autor, fecha, entradas y versión de parámetros/regla aplicada; los tests verifican la cancelación y el guardado.
-- **Error:** Si el guardado falla, no se anuncia éxito ni se duplica automáticamente el registro al reintentar.
-- **Dependencias:** DKS-S4-04. **Estimación:** 2–4 h.
+### Sprint 5 · Parámetros de cálculo del tutor
 
-### Sprint 5 · Historial y supervisión del tutor
+#### DKS-S5-01 · Configurar los parámetros de cálculo del menor
 
-#### DKS-S5-01 · Consultar historial del menor con permisos
-- **Responsable:** Dayron · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
-- **Quién / qué:** El tutor necesita consultar las lecturas, comidas y cálculos confirmados del menor vinculado.
-- **Aceptación:** API devuelve registros ordenados por fecha y paginados; verifica vínculo activo en servidor; el menor consulta solo sus datos; los cálculos muestran la versión de parámetros aplicada.
-- **Error:** Sin sesión responde 401, sin vínculo 403/404 y una página fuera de rango devuelve lista vacía, no un error interno.
-- **Dependencias:** DKS-S3-01, DKS-S3-03, DKS-S2-03. **Estimación:** 2–4 h.
+- **Plantilla:** Funcionalidad · **Prioridad:** MUST · **Responsable sugerido:** Abel · **Etiquetas:** `feature`, `security` · **Iteración:** Sprint 5.
+- **Quién lo necesita:** El padre, madre o tutor vinculado.
+- **Qué necesita:** Como tutor, quiero guardar y consultar la configuración de cálculo de un menor autorizado para que el flujo posterior use la configuración aprobada para ese perfil.
+- **Criterios de aceptación:**
+  - [ ] El tutor configura desde una pantalla los parámetros acordados por el equipo; estos se guardan en MongoDB para el menor.
+  - [ ] La API valida los datos y autoriza en el servidor solo al tutor vinculado.
+  - [ ] El menor puede consultar lo necesario para el flujo previsto, pero no modificar la configuración.
+  - [ ] La configuración usada puede identificarse en el historial del cálculo.
+- **Caso de error:** usuario no vinculado, rol infantil intentando modificar, datos incompletos/unidades incompatibles o fallo de API no cambian la configuración y muestran un error comprensible.
+- **Dependencias:** DKS-S2-01 y DKS-S2-02. Los valores y campos concretos se acuerdan con la funcionalidad; no se inventan en este mapa. **Estimación inicial:** 2–4 h.
 
-#### DKS-S5-02 · Ver historial en el panel familiar
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** El tutor necesita identificar las lecturas, comidas y cálculos confirmados recientes sin navegar por pantallas complejas.
-- **Aceptación:** Muestra fecha, hora, unidad y alimento/cantidad; filtros por periodo y vista adaptable; distingue claramente ausencia de registros de fallo de carga y permite ver el historial de cálculos guardados.
-- **Error:** Un fallo de API muestra estado recuperable y no datos de otro perfil.
-- **Dependencias:** DKS-S5-01. **Estimación:** 3–4 h.
+#### DKS-S5-02 · Aprobar y probar la regla de cálculo de bolus
 
-#### DKS-S5-03 · Probar permisos de acceso a datos de menores
-- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `security`, `quality`
-- **Quién / qué:** El equipo necesita demostrar que un usuario no puede leer o cambiar datos de otra familia.
-- **Aceptación:** Tests cubren niño titular, tutor vinculado, tutor no vinculado y usuario anónimo para perfiles, lecturas, comidas y parámetros; checks pasan en CI.
-- **Error:** Toda petición no autorizada falla cerrada; no devuelve datos personales en el cuerpo o logs.
-- **Dependencias:** DKS-S2-02, DKS-S2-03 y endpoints de S3–S5. **Estimación:** 2–4 h.
+- **Plantilla:** Tarea.
+- **Prioridad propuesta:** bloqueante antes de habilitar DKS-S7-01.
+- **Responsable sugerido:** Dayron, con revisión del Product Owner y del equipo.
+- **Etiqueta sugerida:** `security`.
+- **Iteración propuesta:** Sprint 5.
+- **Qué hay que hacer:** Acordar y documentar una fuente autorizada, fórmula, unidades, límites y casos de referencia revisados por el equipo para el alcance educativo del proyecto.
+- **Cómo se sabe que está hecho:** existe una decisión aprobada y trazable, pruebas de referencia revisadas y condiciones explícitas para no calcular cuando falte una entrada o parámetro.
+- **Caso de error:** mientras falte cualquier aprobación, entrada, unidad o parámetro, el sistema no devuelve ni guarda una dosis, tampoco una cifra por defecto.
+- **Estimación inicial:** 2–4 h de análisis/revisión, sujeta a disponibilidad de una fuente competente.
 
-### Sprint 6 · Validación de tareas principales
+### Sprint 6 · Historial familiar
 
-#### DKS-S6-01 · Mejorar la portada y navegación hacia tareas diarias
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
-- **Quién / qué:** Niño/a y tutor necesitan llegar a registrar o consultar datos desde una portada simple.
-- **Aceptación:** Accesos distintos por rol a registro, calculadora e historial; navegación usable a 320 px y con teclado; no expone enlaces no autorizados.
-- **Error:** Si el perfil no está completo, explica el paso pendiente y no deja entrar en una tarea que requiere ese dato.
-- **Dependencias:** S2–S5. **Estimación:** 2–4 h.
+#### DKS-S6-01 · Consultar el historial del menor con permisos
 
-#### DKS-S6-02 · Validar recorridos con datos ficticios
-- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `quality`
-- **Quién / qué:** El equipo necesita comprobar los recorridos de niño/a y tutor con personas de prueba sin usar datos de salud reales.
-- **Aceptación:** Guion cubre alta/vínculo, lectura, comida, cálculo confirmado e historial; registra tiempos, bloqueos y resultados anonimizados; objetivo OE1: al menos 3 de 4 niños registran correctamente en menos de 120 segundos sin ayuda; objetivo OE3: al menos 3 de 4 tutores localizan e interpretan el último registro en menos de 90 segundos.
-- **Error:** Si un participante no puede completar una tarea, se registra como fallo y no se sustituye por una explicación del moderador.
-- **Dependencias:** S2–S5. Usar cuentas y datos ficticios; realizar cualquier prueba con menores con autorización y supervisión adecuadas. **Estimación:** 2–4 h más disponibilidad de participantes.
+- **Plantilla:** Funcionalidad · **Prioridad propuesta:** MUST del recorrido mínimo (la propuesta también lo etiqueta SHOULD) · **Responsable sugerido:** Sara · **Etiquetas:** `feature`, `security` · **Iteración:** Sprint 6.
+- **Quién lo necesita:** El tutor vinculado y el niño/a titular.
+- **Qué necesita:** Como tutor, quiero consultar los registros del menor para localizar e interpretar su seguimiento; como niño/a, quiero consultar mis propios registros.
+- **Criterios de aceptación:**
+  - [ ] Una pantalla presenta lecturas y comidas del menor de forma comprensible y adaptable a móvil/escritorio.
+  - [ ] La API consulta MongoDB por menor, ordena por fecha y pagina cuando haga falta; el flujo de pantalla distingue lista vacía de error de carga.
+  - [ ] El servidor permite al menor consultar sus datos y al tutor solo los de menores con vínculo activo.
+  - [ ] Los registros de cálculo confirmados se incorporan a la vista cuando DKS-S7-01 esté completada.
+- **Caso de error:** sin sesión responde 401, sin vínculo no devuelve datos ajenos y un error de base de datos se muestra como fallo recuperable, no como una lista vacía.
+- **Dependencias:** DKS-S3-01, DKS-S4-01 y DKS-S2-02; la sección de cálculos depende además de DKS-S7-01. **Estimación inicial:** 2–4 h.
 
-### Sprint 7 · Mejoras condicionadas a capacidad
+### Sprint 7 · Cálculo y confirmación de bolus
 
-#### DKS-S7-01 · Completar una actividad educativa breve
-- **Responsable:** Sara · **Prioridad:** STRETCH (OE2) · **Etiqueta:** `stretch`
-- **Quién / qué:** El niño/a necesita aprender conceptos básicos mediante contenido comprensible.
-- **Aceptación:** Contenido educativo revisado por el equipo, lenguaje adecuado y una actividad breve de cinco preguntas; objetivo OE2: al menos 3 de 4 participantes infantiles responden correctamente 3 o más preguntas.
-- **Error:** Si el contenido no carga, se puede reintentar y no se pierde el progreso.
-- **Dependencias:** Product Owner confirma que el módulo educativo entra en el MVP. No sustituye consejo profesional.
-- **Estimación:** 2–4 h.
+#### DKS-S7-01 · Calcular, revisar y guardar un bolus confirmado
 
-#### DKS-S7-02 · Guardar resultado de actividad sin gamificación compleja
-- **Responsable:** Abel · **Prioridad:** STRETCH (OE4) · **Etiqueta:** `stretch`
-- **Quién / qué:** El niño/a necesita ver que completó una actividad, y el tutor poder supervisar esa actividad.
-- **Aceptación:** Guarda actividad, fecha y resultado mínimo necesario; objetivo OE4: al menos 3 de 4 participantes completan autónomamente una actividad de seguimiento y otra educativa y reciben el reconocimiento previsto; no registra datos de salud como recompensa ni incorpora avatar, niveles o compras.
-- **Error:** Reintentos no duplican resultados y una cuenta no puede ver el progreso de otra.
-- **Dependencias:** DKS-S7-01 y decisión de alcance del PO. **Estimación:** 2–4 h.
+- **Plantilla:** Funcionalidad · **Prioridad:** MUST, bloqueada por aprobación clínica · **Responsable sugerido:** Dayron · **Etiquetas:** `feature`, `security` · **Iteración propuesta:** Sprint 7.
+- **Quién lo necesita:** El niño/a con apoyo del tutor.
+- **Qué necesita:** Como niño/a, quiero introducir los datos acordados y revisar el resultado antes de confirmar si se guarda, para seguir el recorrido de cálculo descrito en la propuesta.
+- **Criterios de aceptación:**
+  - [ ] La pantalla muestra entradas, unidades, configuración utilizada y un resultado únicamente si DKS-S5-02 está aprobada.
+  - [ ] La API calcula en el servidor con la regla aprobada, verifica permisos y persiste en MongoDB solo después de confirmación explícita.
+  - [ ] El registro permite identificar al menor, al autor, la fecha y la versión de configuración/regla utilizada.
+  - [ ] La pantalla explica que el prototipo no da diagnósticos ni sustituye el criterio profesional.
+- **Caso de error:** sin regla aprobada, parámetros o unidades válidas, sin vínculo o ante fallo de cálculo/guardado, no se presenta una dosis por defecto, no se persiste un resultado y no se muestra éxito falso.
+- **Dependencias:** DKS-S2-01, DKS-S2-02, DKS-S4-01 y aprobación completa de DKS-S5-02. **Estimación inicial:** 2–4 h después de validar la regla.
+- **Regla de planificación:** si DKS-S5-02 no está aprobada, DKS-S7-01 permanece bloqueada; se dedica la capacidad a pruebas/permisos de funcionalidades MVP ya terminadas. No se simula el cálculo para cerrar el sprint.
 
-#### DKS-S7-03 · Configurar recordatorios dentro de la aplicación
-- **Responsable:** Dayron · **Prioridad:** SHOULD · **Etiqueta:** `stretch`
-- **Quién / qué:** Un tutor necesita configurar recordatorios que el menor pueda consultar al entrar.
-- **Aceptación:** Tutor vinculado configura y desactiva horarios; el menor ve sus recordatorios; zona horaria y días se muestran claramente.
-- **Error:** Hora inválida o usuario no autorizado no guarda cambios; sin conexión se informa y se permite reintentar.
-- **Dependencias:** PO confirma prioridad tras Must; es in-app, no push/SMS/email. **Estimación:** 3–4 h.
+### Sprint 8 · Recorridos integrados y validación
 
-### Sprint 8 · Cierre funcional y calidad
+#### DKS-S8-01 · Verificar los recorridos completos y los permisos
 
-#### DKS-S8-01 · Completar pruebas de integración de los recorridos
-- **Responsable:** Dayron · **Prioridad:** MUST · **Etiqueta:** `quality`
-- **Quién / qué:** El equipo necesita demostrar que cliente, API y MongoDB completan un recorrido de extremo a extremo.
-- **Aceptación:** Prueba reproducible de lectura y comida; tutor autorizado ve el historial; casos de error de API y base de datos documentados; CI ejecuta pruebas aisladas y repetibles.
-- **Error:** Un servicio desconectado genera estado visible; la prueba no depende de credenciales ni datos personales reales.
-- **Dependencias:** S2–S5. **Estimación:** 3–4 h.
+- **Plantilla:** Tarea.
+- **Responsable sugerido:** Jesús.
+- **Prioridad y etiqueta sugeridas:** MUST / `quality`, `security`.
+- **Iteración:** Sprint 8.
+- **Qué hay que hacer:** Ejecutar y mantener pruebas reproducibles que recorran alta/inicio, vínculo, lectura, comida, configuración, historial y cálculo confirmado solo si está desbloqueado. Comprobar la integración cliente–API–MongoDB y permisos con datos ficticios.
+- **Cómo se sabe que está hecho:** casos correctos y fallos importantes están automatizados/documentados; los checks del proyecto pasan; la pantalla distingue errores de API/base de datos y ausencia de registros.
+- **Caso de error:** un servicio caído o un usuario no autorizado produce un error controlado y no muestra datos ni confirmaciones falsos.
+- **Dependencias:** historias terminadas de S2–S7. **Estimación inicial:** 2–4 h.
 
-#### DKS-S8-02 · Corregir accesibilidad y diseño mobile-first
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `quality`
-- **Quién / qué:** Niño/a y tutor necesitan completar los recorridos en móvil y con tecnologías de asistencia.
-- **Aceptación:** Formularios etiquetados, foco visible, contraste revisado, errores anunciados y controles táctiles suficientes; revisión en móvil y escritorio.
-- **Error:** Ningún estado esencial se comunica solo con color; errores no desplazan el foco de forma inesperada.
-- **Dependencias:** S2–S7. **Estimación:** 2–4 h.
+#### DKS-S8-02 · Validar accesibilidad y recorridos mobile-first
 
-#### DKS-S8-03 · Revisar privacidad, configuración y datos de prueba
-- **Responsable:** Abel · **Prioridad:** MUST · **Etiqueta:** `security`
-- **Quién / qué:** El equipo necesita evitar exponer credenciales o información de salud.
-- **Aceptación:** Sin secretos en Git; `.env.example` no tiene valores reales; datos de tests son ficticios; permisos se validan en servidor; README explica variables y límites del prototipo.
-- **Error:** Configuración incompleta falla con mensaje claro y no registra secretos en logs.
-- **Dependencias:** S2–S7. **Estimación:** 2–4 h.
+- **Plantilla:** Tarea.
+- **Responsable sugerida:** Sara.
+- **Prioridad y etiqueta sugerida:** MUST / `quality`.
+- **Iteración:** Sprint 8.
+- **Qué hay que hacer:** Comprobar los mismos recorridos integrados en tamaños móviles y escritorio, teclado y lector de pantalla; registrar resultados anonimizados de usabilidad conforme a los objetivos aprobados y a las autorizaciones aplicables.
+- **Cómo se sabe que está hecho:** acciones y errores son comprensibles sin depender solo del color; los recorridos no se rompen en el móvil; incidencias críticas se convierten en tareas priorizadas.
+- **Caso de error:** un fallo de accesibilidad o un participante que no completa una tarea se registra como fallo y no se sustituye por ayuda no prevista.
+- **Dependencias:** pantallas de S2–S7. No usar datos de salud reales en pruebas de desarrollo. **Estimación inicial:** 2–4 h, más el tiempo de participantes si se realizan pruebas con usuarios.
 
-#### DKS-S8-04 · Verificar instalación desde un clon limpio
-- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `quality`
-- **Quién / qué:** Otra persona del equipo necesita reproducir la instalación siguiendo únicamente el README.
-- **Aceptación:** En clon limpio ejecuta `npm ci`, `npm run lint` y `npm test` en ambas carpetas, configura MongoDB, arranca cliente/servidor y prueba la portada; anota sistema operativo y resultado en la issue.
-- **Error:** Cada fallo se documenta con pasos y salida relevante; no se marca terminado hasta resolverlo o dejar un bloqueo explícito.
-- **Dependencias:** README actualizado, DKS-S8-01 y DKS-S8-03. **Estimación:** 2–4 h.
+### Sprint 9 · Cierre, pruebas y documentación (sin funcionalidades nuevas)
 
-### Sprint 9 · Estabilización y defensa
+#### DKS-S9-01 · Corregir errores y regresiones de cierre
 
-#### DKS-S9-01 · Resolver errores bloqueantes y regresiones
-- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `quality`
-- **Quién / qué:** El equipo necesita una versión estable para la defensa.
-- **Aceptación:** Casos críticos de login, permisos, registro, cálculo confirmado e historial probados; bugs con prioridad alta resueltos; PR revisados y CI verde.
-- **Error:** No se añade alcance nuevo; lo no esencial se registra para después de la defensa.
-- **Dependencias:** Bugs detectados en Sprint 8. **Estimación:** 2–4 h, replanificar según incidencias.
+- **Plantilla:** Tarea · **Responsable sugerido:** Jesús · **Etiqueta:** `quality` · **Iteración:** Sprint 9.
+- **Qué hay que hacer:** Resolver incidencias bloqueantes detectadas hasta Sprint 8 y volver a probar los recorridos existentes.
+- **Cómo se sabe que está hecho:** errores prioritarios resueltos, PR revisadas y checks verdes.
+- **Caso de error:** no se añade alcance; lo no esencial se documenta como trabajo posterior.
+- **Dependencias:** resultados de S8. **Estimación:** ajustar según incidencias.
 
-#### DKS-S9-02 · Preparar documentación y demostración reproducible
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `quality`
-- **Quién / qué:** El equipo necesita enseñar el recorrido del MVP sin datos reales.
-- **Aceptación:** Guion corto cubre perfil infantil, tutor, registros e historial; se usan cuentas y datos ficticios; instrucciones de arranque y limitaciones están actualizadas.
-- **Error:** Si la demo no puede usar MongoDB, se explica el bloqueo; no se presenta un mock como persistencia real.
+#### DKS-S9-02 · Actualizar documentación y preparar la demostración
+
+- **Plantilla:** Tarea · **Responsable sugerida:** Sara · **Etiqueta:** `quality` · **Iteración:** Sprint 9.
+- **Qué hay que hacer:** Actualizar las instrucciones de instalación, variables, limitaciones y guion de demostración del recorrido que realmente se haya completado.
+- **Cómo se sabe que está hecho:** documentación coincide con el código; se prepara una demo con cuentas y datos ficticios, indicando requisitos y bloqueos existentes.
+- **Caso de error:** si falta un servicio, se explica el bloqueo; no se presenta una respuesta simulada como persistencia real.
 - **Dependencias:** DKS-S9-01. **Estimación:** 2–4 h.
 
-## Mapa de datos propuesto
+## Mapa de datos
 
-Los documentos de salud pertenecen al menor y se referencian por `childId`; cada petición comprueba autenticación y vínculo activo en el servidor. No se confía en el identificador que envíe el cliente. Mantener el mínimo de información, usar datos ficticios para pruebas y no guardar resultados médicos hasta que el usuario confirme.
+Mapa conceptual, sin definir campos concretos: estos se deciden con cada funcionalidad, como recomienda la guía de UD1.
 
-| Entidad / colección | Datos principales | Relación y decisión | Consulta que justifica el diseño |
+| Entidad principal | Relación y decisión de modelado | Consulta que justifica la decisión | Titularidad y acceso |
 |---|---|---|---|
-| `users` | `name`, `email` normalizado, `passwordHash`, `role` (`child`/`guardian`), `createdAt` | Una cuenta por persona; credenciales separadas del perfil infantil. | Login por email único; comprobar rol antes de servir endpoints. Índice único en email. |
-| `childProfiles` | `userId`, apodo, fecha mínima necesaria, `createdAt` | Referencia 1:1 al usuario infantil; no incrustar datos del tutor. | Cargar perfil del menor desde la cuenta y no copiar credenciales. Índice único en `userId`. |
-| `guardianChildLinks` | `guardianId`, `childProfileId`, `status`, `createdAt`, `revokedAt` | Colección aparte para relación N:M, revocación y varias personas cuidadoras; referencias a `users` y `childProfiles`. | Autorizar “¿este tutor puede leer este menor?” con vínculo activo. Índices por tutor/estado y menor/estado. |
-| `linkInvitations` (si se aprueba el código) | `childProfileId`, `tokenHash`, `expiresAt`, `usedAt`, `createdBy` | Invitaciones efímeras separadas del perfil; guardar hash del token y eliminar/expirar registros usados. | Canjear una invitación una sola vez; índice TTL por `expiresAt`. |
-| `glucoseRecords` | `childId`, `createdBy`, `value`, `unit`, `measuredAt`, `createdAt` | Una lectura por documento; referencias para historia y autoría. | Obtener últimas lecturas de un menor por fecha. Índice compuesto `{ childId, measuredAt: -1 }`. |
-| `meals` | `childId`, `createdBy`, `consumedAt`, `items[]` con nombre y carbohidratos usados | Referencia al menor; incrustar una instantánea pequeña de alimentos/porciones para que el historial no cambie si cambia el catálogo. | Consultar la comida completa de un menor por fecha. Índice `{ childId, consumedAt: -1 }`. |
-| `calculatorSettings` | `childId`, parámetros, unidades, `version`, `updatedBy`, `updatedAt` | Un documento versionado por cambio y referencias al menor y tutor; conservar versiones usadas por cálculos confirmados. | Cargar configuración vigente por menor y explicar qué versión se utilizó. Validar permisos y unidades. |
-| `bolusRecords` | `childId`, `createdBy`, entradas, resultado confirmado, `settingsVersion`, `createdAt` | Documento independiente, enlazado por referencia a menor y autor; guardar solo tras confirmación explícita. | Historial/auditoría sin modificar lecturas o comidas originales. Índice `{ childId, createdAt: -1 }`. |
-| `educationContent` / `quizAttempts` | Contenido público; intento con `childId`, actividad, respuestas/resultados mínimos y fecha | Contenido compartido; intentos separados y referenciados al menor si el PO aprueba el módulo. | Cargar contenido común sin duplicarlo y consultar progreso por menor. |
-| `reminders` | `childId`, `createdBy`, hora, días, `enabled` | Documento separado por horario y menor; no emite notificaciones externas en este alcance. | Consultar próximos recordatorios y permitir al tutor editarlos/revocarlos. Solo si se aprueba el SHOULD. |
+| Cuenta de usuario | Una cuenta identifica a una persona y se enlaza con su perfil infantil si corresponde. Mantenerla separada del perfil y de los registros de salud. | Inicio de sesión y comprobación de rol; no se necesitan cargar todos los registros para autenticar. | Cada persona es titular de su cuenta. Las credenciales y sesiones son privadas de esa persona. |
+| Perfil infantil | Enlace uno a uno con la cuenta del niño/a. No incrustar perfiles de tutores. | Al iniciar sesión, cargar el perfil infantil asociado sin duplicar credenciales. | El perfil y sus datos de seguimiento pertenecen al menor; el tutor tiene acceso delegado mediante vínculo activo. |
+| Vínculo tutor-menor | Entidad de relación aparte entre cuentas tutoras y perfiles infantiles; no incrustar una lista que dificulte revocar o consultar relaciones. | Consultar qué menores puede ver un tutor y quiénes pueden acceder a un menor antes de cada operación. | Relación compartida entre tutor y menor; el servidor revoca/valida permisos. El mecanismo de alta queda por decidir por el PO. |
+| Lectura de glucosa | Cada lectura se enlaza con el perfil infantil y con quien la registró; no se incrustan lecturas ilimitadas en el perfil. | Consultar/paginar las últimas lecturas de un menor ordenadas por fecha. | El dato de salud pertenece al menor, aunque lo haya introducido otra persona autorizada. |
+| Comida y valores nutricionales | La comida se enlaza al perfil infantil; los elementos y valores usados se incrustan como instantánea de esa comida, no como catálogo no acordado. | Mostrar una comida completa en el historial y conservar los valores de aquel momento si una referencia cambia. | El registro pertenece al menor; el autor puede ser el niño/a o una persona autorizada. |
+| Configuración de cálculo | Se enlaza con el perfil infantil y con el tutor que la administra; las versiones necesarias se conservan de forma identificable. | Obtener la configuración vigente para calcular y localizar la versión usada en una operación anterior. | Configuración asociada al menor y administrada por tutores autorizados. Solo un tutor vinculado puede cambiarla. |
+| Registro de cálculo/bolus | Documento enlazado con el perfil infantil, autor y versión de configuración/regla; no se incrusta una lista ilimitada en el perfil. Solo se crea después de la confirmación. | Mostrar el historial cronológico y saber con qué versión se produjo el resultado. | Dato de salud del menor, visible solo para el menor y tutores vinculados; se guarda únicamente con confirmación explícita. |
 
-### Restricciones y decisiones de datos
+Reglas transversales: consultar siempre por menor y comprobar titularidad/vínculo en el servidor; no confiar en identificadores del cliente; minimizar datos personales; usar UTC/fechas inequívocas; usar únicamente cuentas y datos ficticios en desarrollo. No se decide aquí un catálogo alimentario, entidades de educación o recordatorios porque no forman parte del alcance MUST confirmado.
 
-- Los cuidadores acceden a registros de un menor únicamente mediante un `guardianChildLinks` activo; niños acceden a su propio perfil.
-- No guardar email del tutor duplicado en registros; usar identificadores de referencia.
-- Mantener los alimentos consumidos como instantáneas dentro de `meals.items[]`, porque el historial debe preservar los valores empleados en ese momento.
-- No incrustar listas ilimitadas de glucosas, comidas o cálculos dentro del perfil: crecen sin límite y se consultan/paginan por fecha.
-- Incluir `createdBy` para distinguir quién registró un dato; registrar también las fechas con zona horaria/UTC.
-- Las cuentas, lecturas, alimentos y resultados de tests de desarrollo deben ser ficticios. El prototipo no es un sistema clínico.
-- No definir fórmula, factores, límites ni alimentos terapéuticos por intuición. La funcionalidad de bolus queda bloqueada hasta acordar fuente y casos de prueba revisados por el equipo.
+## Definition of Ready/Done para trasladar al tablero
 
-## Decisiones para aprobar en planning
-
-1. **Mecanismo de vinculación tutor-menor:** aceptar o sustituir la invitación/código de un solo uso propuesto en DKS-S2-03.
-2. **Cálculo de bolus:** identificar fuente, unidades y validación profesional; no se puede estimar ni programar una fórmula no confirmada.
-3. **Educación y puntos:** decidir si el quiz/resultado forma parte del MVP o queda como stretch; no implementar avatar ni recompensas complejas.
-4. **Catálogo de alimentos:** decidir fuente, alcance inicial y atribución de los datos de hidratos.
-5. **Product Owner y responsable de cada issue:** los nombres sugeridos son responsables técnicos según `docs/propuesta/04-recursos.md`; deben confirmarse en planning.
-
-## Definition of Done para las issues
-
-- Criterios verificables y caso de error cubiertos por pruebas.
-- Lint y tests pertinentes en verde; sin secretos ni datos reales.
-- Cambios integrados en `develop` mediante PR revisado y aprobado por otra persona; nadie integra su propio PR.
-- Campo `Sprint`, responsable, prioridad y estado del tablero actualizados.
-- En Sprint 9, documentación y demo reproducibles desde un clon limpio.
+- Cada historia funcional usa la plantilla «Funcionalidad»: quién lo necesita, qué necesita, aceptación verificable y al menos un caso de error.
+- Cada issue tiene una sola persona responsable, prioridad, etiqueta e iteración, una vez confirmadas en planning.
+- Cada sprint termina con una funcionalidad vertical que integra pantalla, API y MongoDB; ninguna issue funcional se limita a una capa.
+- El sprint 9 queda reservado a errores, pruebas y documentación: no se inicia funcionalidad.
+- El Product Owner confirma la inclusión del historial por la contradicción SHOULD/recorrido mínimo y el equipo documenta el bloqueo de seguridad clínica del cálculo.
+- No crear las issues remotas ni mover elementos del proyecto hasta contrastar este borrador con el tablero autenticado y evitar duplicados.

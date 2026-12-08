@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 const messages = {
   loading: "Comprobando la conexión…",
-  connected: "La API responde y MongoDB también",
-  databaseDown: "La API responde, pero MongoDB no está disponible",
-  apiDown: "No se ha podido consultar la API",
+  connected: "La API responde y MongoDB también.",
+  databaseDown: "La API responde, pero MongoDB no está disponible.",
+  apiDown: "No se ha podido consultar la API.",
 };
 
 async function checkApi() {
@@ -17,11 +17,21 @@ async function checkApi() {
     throw new Error("La API devolvió una respuesta no válida");
   }
 
-  if (response.status === 503 && health.db === "down") {
+  if (
+    response.status === 503 &&
+    !response.ok &&
+    health.status === "error" &&
+    health.db === "down"
+  ) {
     return "databaseDown";
   }
 
-  if (!response.ok || health.status !== "ok" || health.db !== "up") {
+  if (
+    response.status !== 200 ||
+    !response.ok ||
+    health.status !== "ok" ||
+    health.db !== "up"
+  ) {
     throw new Error("La API devolvió un error");
   }
 

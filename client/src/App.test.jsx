@@ -17,7 +17,7 @@ describe("portada DiaKids", () => {
     render(<App />);
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "La API responde y MongoDB también",
+      "La API responde y MongoDB también.",
     );
     expect(fetch).toHaveBeenCalledWith("/api/health");
   });
@@ -32,7 +32,7 @@ describe("portada DiaKids", () => {
     render(<App />);
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "La API responde, pero MongoDB no está disponible",
+      "La API responde, pero MongoDB no está disponible.",
     );
   });
 
@@ -43,8 +43,36 @@ describe("portada DiaKids", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent(
-        "No se ha podido consultar la API",
+        "No se ha podido consultar la API.",
       );
     });
+  });
+
+  it("muestra el estado de API no disponible ante un 500", async () => {
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({ status: "error", db: "down" }),
+    });
+
+    render(<App />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "No se ha podido consultar la API.",
+    );
+  });
+
+  it("no interpreta una respuesta 503 con un cuerpo inesperado como caída de MongoDB", async () => {
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ status: "ok", db: "down" }),
+    });
+
+    render(<App />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "No se ha podido consultar la API.",
+    );
   });
 });
