@@ -24,7 +24,11 @@ export function errorHandler(error, _request, response, _next) {
     return response.status(status).json(body);
   }
 
-  console.error(error);
+  console.error(
+    `Error interno del servidor (${
+      typeof error?.name === "string" ? error.name : "Error"
+    })`,
+  );
   return response.status(500).json({
     status: "error",
     message: "Error interno del servidor",
