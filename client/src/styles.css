@@ -89,7 +89,7 @@ body {
 
 .eyebrow {
   margin: 0 0 15px;
-  color: #4b9b80;
+  color: #386e5b;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.11em;
@@ -350,11 +350,12 @@ h1 {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .auth-subtitle {
   margin: 0 0 20px;
-  color: #6b817b;
+  color: #5c716b;
   font-size: 1rem;
 }
 
@@ -410,11 +411,11 @@ h1 {
 
 .btn--primary {
   color: #fff;
-  background: #4b9b80;
+  background: #38795f;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: #3d846c;
+  background: #2f6a56;
 }
 
 .btn--primary:disabled {
@@ -514,7 +515,7 @@ h1 {
 
 .profile-code__hint {
   margin: 0;
-  color: #6b817b;
+  color: #5c716b;
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -549,7 +550,7 @@ h1 {
 
 .profile-item__status {
   margin: 0;
-  color: #4b9b80;
+  color: #386e5b;
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -558,7 +559,7 @@ h1 {
   margin: 14px 0 0;
   padding: 16px;
   border-radius: 14px;
-  color: #6b817b;
+  color: #5c716b;
   background: #f8fcfa;
   font-size: 0.92rem;
   line-height: 1.6;
@@ -578,7 +579,7 @@ h1 {
 
 .auth-hint {
   margin: -4px 0 0;
-  color: #6b817b;
+  color: #5c716b;
   font-size: 0.82rem;
   line-height: 1.5;
 }

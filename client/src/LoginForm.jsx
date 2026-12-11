@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { apiFetch } from "./api.js";
 
-export default function LoginForm({ onBack, onLoggedIn, successMessage }) {
+export default function LoginForm({ onBack, onLoggedIn, message }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,7 +29,16 @@ export default function LoginForm({ onBack, onLoggedIn, successMessage }) {
     <section className="auth-card" aria-labelledby="login-title">
       <p className="eyebrow">Acceso</p>
       <h2 id="login-title" className="auth-title">Iniciar sesión</h2>
-      {successMessage && <p className="auth-message auth-message--success" role="status">{successMessage}</p>}
+      {message?.text && (
+        <p
+          className={`auth-message auth-message--${
+            message.type === "error" ? "error" : "success"
+          }`}
+          role={message.type === "error" ? "alert" : "status"}
+        >
+          {message.text}
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="auth-form">
         <label className="auth-label">
           Usuario

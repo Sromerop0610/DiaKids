@@ -186,6 +186,51 @@ describe("panel del niño o la niña", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("recupera el perfil existente cuando el servidor responde 409", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "PROFILE_NOT_FOUND",
+            message: "Perfil no encontrado",
+          },
+          404,
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "CHILD_ALREADY_HAS_PROFILE",
+            message: "La cuenta infantil ya tiene un perfil",
+          },
+          409,
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profile: linkedProfile }),
+      );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    const codeInput = await screen.findByLabelText(/código de vinculación/i);
+
+    await user.type(codeInput, "ABCD2345");
+    await user.click(
+      screen.getByRole("button", { name: /vincular perfil/i }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: /hola, lucía/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/la cuenta infantil ya tiene un perfil/i),
+    ).not.toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
   it("muestra el error del código y conserva lo escrito", async () => {
     const user = userEvent.setup();
     fetch

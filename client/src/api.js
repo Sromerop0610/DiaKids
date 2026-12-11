@@ -24,6 +24,14 @@ export async function apiFetch(path, options = {}) {
   } catch {
     data = {};
   }
+
+  if (res.status === 401 && token) {
+    localStorage.removeItem("diakids_token");
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("diakids:unauthorized"));
+    }
+  }
+
   if (!res.ok) {
     const error = new Error(data?.message || "Error en la petición");
     error.status = res.status;

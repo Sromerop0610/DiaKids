@@ -77,6 +77,14 @@ export default function ChildProfile() {
       setProfile(data.profile);
       setCode("");
     } catch (error) {
+      if (
+        error.status === 409 &&
+        error.code === "CHILD_ALREADY_HAS_PROFILE"
+      ) {
+        setReloadKey((key) => key + 1);
+        return;
+      }
+
       setLinkError(error.message || "No se pudo vincular el perfil");
     } finally {
       setLinking(false);
