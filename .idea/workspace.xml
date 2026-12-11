@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="4c144aff-fbc3-4465-b61c-0ceba9968dcd" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/docs/sprints/sprint2.md" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="2.3565219948874407" />
+      <entry key="MS500" value="4.95920567274991" />
+      <entry key="S2" value="7.625174886266278" />
+      <entry key="S5" value="10.090580505771115" />
+      <entry key="S10" value="11.678825564305884" />
+      <entry key="S30" value="13.124597021094676" />
+      <entry key="S60" value="13.551125082053762" />
+      <entry key="M2" value="13.864851514170644" />
+      <entry key="M5" value="15.25729508919951" />
+      <entry key="M10" value="17.569494407590305" />
+      <entry key="M15" value="19.029210818484046" />
+      <entry key="M30" value="21.088119793020997" />
+      <entry key="H1" value="22.417799588879447" />
+      <entry key="H2" value="23.174480188433062" />
+      <entry key="H4" value="23.57824992019882" />
+      <entry key="D1" value="23.9284255667905" />
+      <entry key="W1" value="23.98974321183502" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="2.276249401506687" />
+      <entry key="MS500" value="4.924723842000665" />
+      <entry key="S2" value="7.6117606773185456" />
+      <entry key="S5" value="10.083477771106441" />
+      <entry key="S10" value="11.67471721651545" />
+      <entry key="S30" value="13.12305872858163" />
+      <entry key="S60" value="13.550327261637966" />
+      <entry key="M2" value="13.864410109268222" />
+      <entry key="M5" value="15.2570355774422" />
+      <entry key="M10" value="17.569319576110935" />
+      <entry key="M15" value="19.02907845115672" />
+      <entry key="M30" value="21.088043489044033" />
+      <entry key="H1" value="22.41775838657531" />
+      <entry key="H2" value="23.174458748408053" />
+      <entry key="H4" value="23.578238980121977" />
+      <entry key="D1" value="23.928423711961198" />
+      <entry key="W1" value="23.989742946076134" />
+    </decayedShown>
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "git-widget-placeholder": "sprints",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)"
+  }
+}]]></component>
+  <component name="TaskManager">
+    <servers />
+  </component>
+</project>
