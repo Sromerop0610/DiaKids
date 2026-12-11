@@ -11,6 +11,18 @@ export const MODEL_COLLECTIONS = Object.freeze([
   { name: GUARDIAN_CHILD_LINK_COLLECTION, indexes: guardianChildLinkIndexes },
 ]);
 
+export function getModelCollections(database) {
+  if (!database || !database.db || typeof database.db.collection !== "function") {
+    throw new TypeError("Se requiere una base de datos de MongoDB.");
+  }
+
+  return {
+    childProfiles: database.db.collection(CHILD_PROFILE_COLLECTION),
+    linkInvitations: database.db.collection(LINK_INVITATION_COLLECTION),
+    guardianChildLinks: database.db.collection(GUARDIAN_CHILD_LINK_COLLECTION),
+  };
+}
+
 export async function ensureModelIndexes(database) {
   if (!database || typeof database.collection !== "function") {
     throw new TypeError("Se requiere una base de datos de MongoDB.");
