@@ -1,0 +1,88 @@
+# Seguimiento del proyecto y del sprint
+
+**Cómo usar esta plantilla:** en cada reunión, el equipo completa una copia de los apartados 1–7 y la enlaza desde el README de su proyecto. En el apartado 8, cada integrante escribe su propia aportación. Registrad hechos, acuerdos y evidencias comprobables; no marquéis como terminado un trabajo que todavía no se pueda revisar.
+
+## 1. Identificación y estado de partida
+
+- **Equipo:** Equipo 5/DiaKids
+- **Fecha de reunión:** 27/11/2026
+- **Sprint / ciclo:** 1
+- **Integrantes presentes:** Dayron, Abel, Jesús, Sara
+- **Integrantes ausentes y cómo se compartirán los acuerdos:** -
+- **Propuesta informal (enlace y estado):** borrador / entregada / revisada
+- **Propuesta formal (enlace y estado):** borrador / entregada / revisada
+- **¿Repo y Project accesibles para el equipo?:** sí
+
+## 2. Objetivo y alcance vigentes
+
+- **Problema y persona usuaria:**
+- **Objetivo del producto:**
+- **MVP / resultado mínimo previsto:**
+- **Incluye en este momento:**
+- **Queda fuera por ahora:**
+- **Supuestos o preguntas por validar:**
+- **¿Ha cambiado la propuesta o el alcance desde la reunión anterior?:** no / sí; motivo y referencia:
+
+## 3. Revisión desde la última reunión
+
+| Trabajo previsto (issue/enlace) | Estado real | Qué se ha realizado | Evidencia comprobable (enlace) | Criterio o resultado verificado |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+- **Resultado demostrable del ciclo:**
+- **Trabajo que no se terminó y motivo:**
+- **¿Qué aprendimos o qué cambió nuestra comprensión?:**
+
+## 4. Incidencias, riesgos y decisiones
+
+| Incidencia, riesgo o cambio | Efecto en el objetivo, alcance o calendario | Decisión / alternativa elegida y motivo | Responsable del siguiente paso | Fecha de comprobación | Enlace |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+
+Si no hay incidencias o cambios, escribid **«No se han identificado»**; no dejéis el apartado ambiguo.
+
+## 5. Retrospectiva breve
+
+- **Mantener:** ¿qué nos ayudó a avanzar?
+- **Cambiar:** ¿qué nos retrasó o generó confusión?
+- **Probar en el próximo ciclo:** acción concreta, responsable y forma de comprobar si ayuda.
+
+## 6. Plan del siguiente sprint o ciclo
+
+- **Fechas previstas:** desde __________ hasta __________
+- **Objetivo del sprint (un resultado útil y verificable):**
+- **Qué queda fuera de este sprint:**
+
+| Orden | Issue / resultado | Por qué contribuye al objetivo | Dependencias | Responsable(s) inicial(es) | Estimación / tamaño | Cómo se comprobará |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | | | | | | |
+| 2 | | | | | | |
+| 3 | | | | | | |
+
+- **¿El trabajo seleccionado es abordable con el tiempo y recursos disponibles?:** sí / revisar; motivo:
+- **¿Qué debemos aclarar o dividir antes de empezar?:**
+- **Próxima revisión:** fecha y evidencia que se espera poder mostrar:
+
+## 7. Acuerdos y actualización del tablero
+
+- [ ] Issues seleccionados vinculados al objetivo.
+- [ ] Prioridades y dependencias actualizadas.
+- [ ] Responsables iniciales y colaboración visibles.
+- [ ] Estados del Project coinciden con la situación real.
+- [ ] Bloqueos anotados con siguiente paso.
+- [ ] Documentación enlazada y actualizada, sin mantener copias contradictorias.
+- [ ] Fecha de revisión comunicada a quienes no estuvieron.
+
+**Acuerdos que debe recordar el equipo:**
+
+## 8. Aportación individual
+
+Cada integrante completa su fila. La asignación de un issue no sustituye a explicar qué aportó cada persona ni a enlazar la evidencia.
+
+| Estudiante | Aportación propia concreta | Evidencia / enlace | Decisión o problema que puede explicar | Siguiente paso |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+
+La plantilla registra el proceso y ayuda a organizar el proyecto. No se obtiene una nota por rellenarla, contar issues o registrar horas; el profesorado revisará evidencias y aportaciones según los criterios publicados.
