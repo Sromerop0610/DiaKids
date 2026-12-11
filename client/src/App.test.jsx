@@ -83,7 +83,8 @@ describe("auth flow", () => {
         ok: true,
         status: 200,
         json: async () => ({ status: "ok", token: "tok123", user: { id: "1", role: "tutor", username: "tutor1", displayName: "Ana" } }),
-      });
+      })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ status: "ok", profiles: [] }) });
 
     render(<App />);
     await screen.findByRole("status");

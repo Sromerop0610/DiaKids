@@ -1,0 +1,227 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import ProfilesPanel from "./ProfilesPanel.jsx";
+
+function jsonResponse(data, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => data,
+  };
+}
+
+const linkedProfile = {
+  id: "profile-1",
+  nickname: "Lucía",
+  linked: true,
+  createdAt: "2026-12-11T10:00:00.000Z",
+  updatedAt: "2026-12-11T10:00:00.000Z",
+};
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn());
+  localStorage.clear();
+});
+
+describe("panel del tutor", () => {
+  it("muestra el estado vacío y crea un perfil con su código", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profiles: [] }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "ok",
+            profile: {
+              id: "profile-1",
+              nickname: "Lucía",
+              linked: false,
+              createdAt: "2026-12-11T10:00:00.000Z",
+              updatedAt: "2026-12-11T10:00:00.000Z",
+            },
+            invitation: {
+              code: "ABCD2345",
+              expiresAt: "2026-12-11T10:15:00.000Z",
+            },
+          },
+          201,
+        ),
+      );
+
+    render(<ProfilesPanel user={{ role: "tutor" }} />);
+
+    expect(
+      await screen.findByText(/todavía no hay perfiles vinculados/i),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/apodo del perfil/i), "Lucía");
+    await user.click(screen.getByRole("button", { name: /crear perfil/i }));
+
+    expect(await screen.findByText("ABCD2345")).toBeInTheDocument();
+    expect(
+      screen.getByText(/no se volverá a mostrar/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/caduca a las/i)).toBeInTheDocument();
+
+    const [url, options] = fetch.mock.calls[1];
+
+    expect(url).toBe("/api/profiles/children");
+    expect(JSON.parse(options.body)).toEqual({ nickname: "Lucía" });
+  });
+
+  it("lista los perfiles vinculados", async () => {
+    fetch.mockResolvedValueOnce(
+      jsonResponse({ status: "ok", profiles: [linkedProfile] }),
+    );
+
+    render(<ProfilesPanel user={{ role: "tutor" }} />);
+
+    expect(await screen.findByText("Lucía")).toBeInTheDocument();
+    expect(screen.getByText("Vinculado")).toBeInTheDocument();
+  });
+
+  it("muestra un error recuperable si falla la carga", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profiles: [linkedProfile] }),
+      );
+
+    render(<ProfilesPanel user={{ role: "tutor" }} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se ha podido conectar con la API",
+    );
+
+    await user.click(screen.getByRole("button", { name: /reintentar/i }));
+
+    expect(await screen.findByText("Lucía")).toBeInTheDocument();
+  });
+
+  it("muestra el error del servidor al crear un perfil", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(jsonResponse({ status: "ok", profiles: [] }))
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "INVALID_CHILD_PROFILE",
+            message: "El apodo del perfil no es válido",
+          },
+          400,
+        ),
+      );
+
+    render(<ProfilesPanel user={{ role: "tutor" }} />);
+
+    await screen.findByText(/todavía no hay perfiles vinculados/i);
+    await user.type(screen.getByLabelText(/apodo del perfil/i), "Lucía");
+    await user.click(screen.getByRole("button", { name: /crear perfil/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "El apodo del perfil no es válido",
+    );
+    expect(screen.queryByText("ABCD2345")).not.toBeInTheDocument();
+  });
+});
+
+describe("panel del niño o la niña", () => {
+  it("muestra el formulario y vincula el perfil con el código", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "PROFILE_NOT_FOUND",
+            message: "Perfil no encontrado",
+          },
+          404,
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profile: linkedProfile }),
+      );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    const codeInput = await screen.findByLabelText(/código de vinculación/i);
+
+    await user.type(codeInput, "abcd-2345");
+    await user.click(
+      screen.getByRole("button", { name: /vincular perfil/i }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: /hola, lucía/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/código de vinculación/i),
+    ).not.toBeInTheDocument();
+
+    const [url, options] = fetch.mock.calls[1];
+
+    expect(url).toBe("/api/profiles/link");
+    expect(JSON.parse(options.body)).toEqual({ code: "abcd-2345" });
+  });
+
+  it("muestra el perfil propio cuando ya está vinculado", async () => {
+    fetch.mockResolvedValueOnce(
+      jsonResponse({ status: "ok", profile: linkedProfile }),
+    );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    expect(
+      await screen.findByRole("heading", { name: /hola, lucía/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Vinculado")).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(/código de vinculación/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it("muestra el error del código y conserva lo escrito", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "PROFILE_NOT_FOUND",
+            message: "Perfil no encontrado",
+          },
+          404,
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "INVALID_LINK_CODE",
+            message: "Código de vinculación inválido o caducado",
+          },
+          400,
+        ),
+      );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    const codeInput = await screen.findByLabelText(/código de vinculación/i);
+
+    await user.type(codeInput, "ABCD2345");
+    await user.click(
+      screen.getByRole("button", { name: /vincular perfil/i }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Código de vinculación inválido o caducado",
+    );
+    expect(codeInput).toHaveValue("ABCD2345");
+  });
+});

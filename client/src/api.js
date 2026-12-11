@@ -7,7 +7,17 @@ export async function apiFetch(path, options = {}) {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(path, { ...options, headers });
+
+  let res;
+
+  try {
+    res = await fetch(path, { ...options, headers });
+  } catch {
+    const error = new Error("No se ha podido conectar con la API");
+    error.status = 0;
+    throw error;
+  }
+
   let data = {};
   try {
     data = await res.json();
@@ -15,8 +25,12 @@ export async function apiFetch(path, options = {}) {
     data = {};
   }
   if (!res.ok) {
-    const msg = data?.message || "Error en la petición";
-    throw new Error(msg);
+    const error = new Error(data?.message || "Error en la petición");
+    error.status = res.status;
+    if (typeof data?.code === "string") {
+      error.code = data.code;
+    }
+    throw error;
   }
   return data;
 }
