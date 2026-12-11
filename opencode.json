@@ -1,5 +1,4 @@
 {
-    "plugins": [
-        "@langfuse/opencode-observability-plugin@0.7.0"
-    ]
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["@langfuse/opencode-observability-plugin@0.7.0"]
 }
