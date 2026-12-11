@@ -98,7 +98,7 @@ Los detalles de cada historia siguen el formato de la plantilla **Funcionalidad*
 - **Dependencias:** DKS-S2-03. **Estimación:** 3–4 h.
 
 #### DKS-S3-04 · Elegir alimentos y guardar una comida
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
+- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `feature`
 - **Quién / qué:** El niño/a necesita seleccionar alimentos y cantidades con controles visuales y claros.
 - **Aceptación:** Permite añadir/quitar alimentos, revisar el resumen y confirmar; muestra confirmación solo tras respuesta satisfactoria.
 - **Error:** Catálogo vacío, entrada inválida o API no disponible producen mensajes y permiten corregir o reintentar.
