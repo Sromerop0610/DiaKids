@@ -37,17 +37,17 @@ Cada issue debe tener una única persona asignada, prioridad, etiqueta (`feature
 
 ## Issues listas para el Sprint 2
 
-Estas cuatro issues son la propuesta para empezar el miércoles 2/12. Las estimaciones son iniciales: ajustarlas en planning y dividir cualquier trabajo que pase de cuatro horas. La CI va primero, como pide el calendario del curso.
+Estas cuatro issues son la propuesta para empezar el miércoles 2/12. Las estimaciones son iniciales
 
 ### DKS-S2-01 · Automatizar comprobaciones de cliente y servidor
-- **Tipo:** Tarea técnica · **Prioridad:** bloqueante · **Responsable:** Jesús · **Sprint:** 2
+- **Tipo:** Tarea técnica · **Prioridad:** bloqueante · **Responsable:** Sara · **Sprint:** 2
 - **Qué hay que hacer:** Añadir GitHub Actions para ejecutar `npm ci`, `npm run lint` y `npm test` en `client/` y `server/` al abrir o actualizar un PR.
 - **Hecha cuando:** Los cuatro comandos se ejecutan en CI; un fallo hace fallar el workflow; un PR verde muestra las comprobaciones superadas.
 - **Error:** Una dependencia o prueba que falle deja el check rojo y explica qué comando falló; no se marca verde ocultando el error.
 - **Estimación:** 2–4 h.
 
 ### DKS-S2-02 · Registrar e iniciar sesión con roles de niño y tutor
-- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Abel · **Sprint:** 2
+- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Jesús · **Sprint:** 2
 - **Quién / qué necesita:** Niño/a y tutor necesitan una cuenta propia e iniciar sesión para que sus datos y permisos estén separados.
 - **Hecha cuando:** Se puede registrar e iniciar sesión como ambos roles; el servidor valida los datos y la contraseña se almacena con hash, nunca en texto claro; las rutas protegidas identifican al usuario y su rol.
 - **Error:** Credenciales incorrectas o datos inválidos no crean sesión ni revelan si una cuenta concreta existe; una ruta protegida sin sesión responde 401 y un rol no autorizado, 403.
@@ -63,7 +63,7 @@ Estas cuatro issues son la propuesta para empezar el miércoles 2/12. Las estima
 - **Estimación:** 3–4 h.
 
 ### DKS-S2-04 · Crear pantallas responsive de acceso y alta de perfiles
-- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Sara · **Sprint:** 2
+- **Tipo:** Funcionalidad · **Prioridad:** MUST · **Responsable:** Abel · **Sprint:** 2
 - **Quién / qué necesita:** Niño/a y tutor necesitan entrar y completar el alta desde un móvil con instrucciones claras.
 - **Hecha cuando:** Hay formularios de alta e inicio de sesión para ambos perfiles; validación y mensajes accesibles; tras autenticarse se muestra el estado/perfil correcto y no una pantalla en blanco.
 - **Error:** Errores de validación, credenciales incorrectas y API no disponible muestran mensajes comprensibles, conservan lo que sea seguro conservar y permiten reintentar.
