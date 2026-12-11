@@ -1,7 +1,7 @@
 import { createApp } from "./app.js";
 import { connectDatabase } from "./config/database.js";
 
-const { MONGODB_URI, PORT = "3000", JWT_SECRET } = process.env;
+const { MONGODB_URI, PORT = "3000", JWT_SECRET, LINK_CODE_SECRET } = process.env;
 
 if (!MONGODB_URI) {
   console.error("Falta la variable MONGODB_URI en server/.env.");
@@ -10,6 +10,11 @@ if (!MONGODB_URI) {
 
 if (!JWT_SECRET) {
   console.error("Falta la variable JWT_SECRET en server/.env.");
+  process.exit(1);
+}
+
+if (!LINK_CODE_SECRET) {
+  console.error("Falta la variable LINK_CODE_SECRET en server/.env.");
   process.exit(1);
 }
 

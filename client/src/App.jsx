@@ -37,7 +37,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [view, setView] = useState("home");
-  const [loginMessage, setLoginMessage] = useState("");
+  const [loginMessage, setLoginMessage] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -52,6 +52,23 @@ export default function App() {
 
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      setUser(null);
+      setView("login");
+      setLoginMessage({
+        text: "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+        type: "error",
+      });
+    }
+
+    window.addEventListener("diakids:unauthorized", handleUnauthorized);
+
+    return () => {
+      window.removeEventListener("diakids:unauthorized", handleUnauthorized);
     };
   }, []);
 
@@ -83,18 +100,19 @@ export default function App() {
 
   function handleLoggedIn(userData) {
     setUser(userData);
-    setLoginMessage("");
+    setLoginMessage(null);
     setView("dashboard");
   }
 
   function handleLogout() {
     localStorage.removeItem("diakids_token");
     setUser(null);
+    setLoginMessage(null);
     setView("home");
   }
 
   function handleRegistered(message) {
-    setLoginMessage(message);
+    setLoginMessage({ text: message, type: "success" });
     setView("login");
   }
 
@@ -130,9 +148,9 @@ export default function App() {
 
       {view === "login" && (
         <LoginForm
-          onBack={() => { setView("home"); setLoginMessage(""); }}
+          onBack={() => { setView("home"); setLoginMessage(null); }}
           onLoggedIn={handleLoggedIn}
-          successMessage={loginMessage}
+          message={loginMessage}
         />
       )}
 

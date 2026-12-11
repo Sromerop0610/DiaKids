@@ -2,6 +2,7 @@ import express from "express";
 import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 import { createHealthRoutes } from "./routes/healthRoutes.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
+import { createProfileRoutes } from "./routes/profileRoutes.js";
 
 export function createApp(database) {
   const app = express();
@@ -9,6 +10,7 @@ export function createApp(database) {
   app.use(express.json());
   app.use("/api", createHealthRoutes(database));
   app.use("/api/auth", createAuthRoutes(database));
+  app.use("/api/profiles", createProfileRoutes(database));
   app.use(notFound);
   app.use(errorHandler);
 

@@ -83,7 +83,8 @@ describe("auth flow", () => {
         ok: true,
         status: 200,
         json: async () => ({ status: "ok", token: "tok123", user: { id: "1", role: "tutor", username: "tutor1", displayName: "Ana" } }),
-      });
+      })
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ status: "ok", profiles: [] }) });
 
     render(<App />);
     await screen.findByRole("status");
@@ -98,5 +99,27 @@ describe("auth flow", () => {
 
     await user.click(screen.getByRole("button", { name: /cerrar sesión/i }));
     expect(await screen.findByRole("button", { name: /iniciar sesión/i })).toBeInTheDocument();
+  });
+
+  it("vuelve al inicio de sesión cuando la sesión caduca", async () => {
+    localStorage.setItem("diakids_token", "tok123");
+    fetch
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ status: "ok", db: "up" }) })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ status: "ok", user: { id: "1", role: "tutor", username: "tutor1", displayName: "Ana" } }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: async () => ({ status: "error", message: "No autenticado" }),
+      });
+
+    render(<App />);
+
+    expect(await screen.findByText(/tu sesión ha caducado/i)).toBeInTheDocument();
+    expect(localStorage.getItem("diakids_token")).toBeNull();
+    expect(await screen.findByRole("button", { name: /^entrar$/i })).toBeInTheDocument();
   });
 });
