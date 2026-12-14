@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "./api.js";
+import GlucoseForm from "./GlucoseForm.jsx";
 
 function formatExpiry(value) {
   const date = new Date(value);
@@ -223,6 +224,10 @@ export default function TutorProfiles() {
           </ul>
         )}
       </div>
+
+      {!loading && !loadError && profiles.length > 0 && (
+        <GlucoseForm profiles={profiles} />
+      )}
     </section>
   );
 }

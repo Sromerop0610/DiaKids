@@ -24,9 +24,11 @@ Copia `.env.example` a `.env` y ajusta los valores. No versiones `.env`.
 
 Registra una lectura manual de glucosa. Requiere `Authorization: Bearer <token>` con rol `nino` o `tutor`. El autor se obtiene del token; un `createdBy` enviado en el cuerpo se ignora.
 
+El menor no envía `childProfileId`: el servidor usa el perfil vinculado a su cuenta. El tutor sí lo envía para elegir uno de los perfiles infantiles que tiene vinculados.
+
 | Campo | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
-| `childProfileId` | `string` | Sí | Identificador del perfil infantil. |
+| `childProfileId` | `string` | Solo `tutor` | Identificador del perfil infantil vinculado. El menor no debe enviarlo; si lo envía, se ignora. |
 | `value` | `number` | Sí | Glucosa medida; número finito y positivo. No se convierten cadenas ni booleanos. |
 | `unit` | `string` | Sí | Unidad admitida: `mg/dL` o `mmol/L`. |
 | `measuredAt` | `string` | Sí | Fecha y hora en ISO 8601 con zona horaria, por ejemplo `2026-12-14T09:45:00.000Z`. |
@@ -48,16 +50,29 @@ Respuesta `201`:
 }
 ```
 
-Petición correcta:
+Petición correcta de un tutor:
 
 ```bash
 curl -i -X POST http://localhost:3000/api/glucose \
   -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $TOKEN" \
+  -H "Authorization: Bearer $TOKEN_TUTOR" \
   -d '{
     "childProfileId": "674000000000000000000002",
     "value": 120,
     "unit": "mg/dL",
+    "measuredAt": "2026-12-14T09:45:00.000Z"
+  }'
+```
+
+Petición correcta del menor: sin `childProfileId`.
+
+```bash
+curl -i -X POST http://localhost:3000/api/glucose \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN_NINO" \
+  -d '{
+    "value": 6.7,
+    "unit": "mmol/L",
     "measuredAt": "2026-12-14T09:45:00.000Z"
   }'
 ```
@@ -67,9 +82,8 @@ Petición incorrecta: `value` es booleano, no un número.
 ```bash
 curl -i -X POST http://localhost:3000/api/glucose \
   -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $TOKEN" \
+  -H "Authorization: Bearer $TOKEN_NINO" \
   -d '{
-    "childProfileId": "674000000000000000000002",
     "value": true,
     "unit": "mg/dL",
     "measuredAt": "2026-12-14T09:45:00.000Z"
@@ -80,10 +94,10 @@ Errores principales:
 
 | Estado | Código | Situación |
 | --- | --- | --- |
-| `400` | `INVALID_GLUCOSE_RECORD` | Falta un campo, el `childProfileId` no tiene formato válido o el valor, la unidad o la fecha no son válidos. No se guarda nada. |
+| `400` | `INVALID_GLUCOSE_RECORD` | Falta un campo, el tutor no envía un `childProfileId` con formato válido, o el valor, la unidad o la fecha no son válidos. No se guarda nada. |
 | `401` | — | Falta el token o no es válido. |
 | `403` | — | El rol del token no es `nino` ni `tutor`. |
-| `404` | `PROFILE_NOT_FOUND` | El perfil no existe, el menor no es titular o el tutor no tiene vínculo activo. No se guarda nada. |
+| `404` | `PROFILE_NOT_FOUND` | El menor no tiene perfil vinculado a su cuenta, o el perfil del tutor no existe o no tiene vínculo activo. No se guarda nada. |
 
 No se han definido límites clínicos de glucosa. Este endpoint solo registra; no interpreta ni recomienda dosis. La consulta del historial (`GET /api/glucose`) queda para otra fase.
 

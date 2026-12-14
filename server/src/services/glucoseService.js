@@ -1,6 +1,12 @@
 import { ObjectId } from "mongodb";
 import { buildGlucoseRecord } from "../models/glucoseRecord.js";
-import { getChildProfile } from "./profileService.js";
+import {
+  getChildProfile,
+  getOwnChildProfile,
+} from "./profileService.js";
+
+const CHILD_ROLE = "nino";
+const GUARDIAN_ROLE = "tutor";
 
 const ISO_DATE_TIME_PATTERN =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -68,24 +74,36 @@ export async function createGlucoseRecord({
   measuredAt,
   now = new Date(),
 }) {
-  const profileId = toObjectId(childProfileId);
+  let profile;
 
-  if (!profileId) {
-    throw new GlucoseServiceError(
-      400,
-      "INVALID_GLUCOSE_RECORD",
-      "childProfileId no es válido.",
-    );
+  if (requesterRole === CHILD_ROLE) {
+    // El perfil del menor se deduce de su cuenta; no se acepta uno del cliente.
+    profile = await getOwnChildProfile({
+      childProfiles,
+      childUserId: requesterId,
+    });
+  } else if (requesterRole === GUARDIAN_ROLE) {
+    const profileId = toObjectId(childProfileId);
+
+    if (!profileId) {
+      throw new GlucoseServiceError(
+        400,
+        "INVALID_GLUCOSE_RECORD",
+        "childProfileId no es válido.",
+      );
+    }
+
+    // Reutiliza la autorización de perfiles: tutor con vínculo activo.
+    profile = await getChildProfile({
+      childProfiles,
+      guardianChildLinks,
+      requesterId,
+      requesterRole,
+      profileId,
+    });
+  } else {
+    throw new GlucoseServiceError(403, "NOT_AUTHORIZED", "No autorizado");
   }
-
-  // Reutiliza la autorización de perfiles: menor titular o tutor con vínculo activo.
-  const profile = await getChildProfile({
-    childProfiles,
-    guardianChildLinks,
-    requesterId,
-    requesterRole,
-    profileId,
-  });
 
   // El autor sale del usuario autenticado, nunca de un `createdBy` del cliente.
   const authorId = toObjectId(requesterId);

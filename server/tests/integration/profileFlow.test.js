@@ -296,17 +296,17 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
     expect(linked.status).toBe(200);
 
     const measuredAt = "2026-12-14T09:45:00.000Z";
-    const body = {
-      childProfileId: profileId,
+    const childBody = {
       value: 120,
       unit: "mg/dL",
       measuredAt,
     };
+    const tutorBody = { ...childBody, childProfileId: profileId };
 
     const childResponse = await request(app)
       .post("/api/glucose")
       .set(auth(child.token))
-      .send(body);
+      .send(childBody);
 
     expect(childResponse.status).toBe(201);
     expect(childResponse.body.record).toMatchObject({
@@ -317,12 +317,22 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
       measuredAt,
     });
 
+    // El menor no puede elegir otro perfil: el servidor usa el de su cuenta.
+    const foreignProfileResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(child.token))
+      .send({ ...childBody, childProfileId: new ObjectId().toString() });
+
+    expect(foreignProfileResponse.status).toBe(201);
+    expect(foreignProfileResponse.body.record.childProfileId).toBe(profileId);
+
     const tutorResponse = await request(app)
       .post("/api/glucose")
       .set(auth(tutor.token))
-      .send({ ...body, value: 6.7, unit: "mmol/L" });
+      .send({ ...tutorBody, value: 6.7, unit: "mmol/L" });
 
     expect(tutorResponse.status).toBe(201);
+    expect(tutorResponse.body.record.childProfileId).toBe(profileId);
     expect(tutorResponse.body.record.createdBy).toBe(tutor.user.id);
 
     const childStored = await database.db
@@ -344,21 +354,28 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
     const otherTutorResponse = await request(app)
       .post("/api/glucose")
       .set(auth(otherTutor.token))
-      .send(body);
+      .send(tutorBody);
     expect(otherTutorResponse.status).toBe(404);
     expect(otherTutorResponse.body.code).toBe("PROFILE_NOT_FOUND");
 
     const otherChildResponse = await request(app)
       .post("/api/glucose")
       .set(auth(otherChild.token))
-      .send(body);
+      .send({ ...childBody, childProfileId: profileId });
     expect(otherChildResponse.status).toBe(404);
     expect(otherChildResponse.body.code).toBe("PROFILE_NOT_FOUND");
+
+    const tutorWithoutProfileResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(tutor.token))
+      .send(childBody);
+    expect(tutorWithoutProfileResponse.status).toBe(400);
+    expect(tutorWithoutProfileResponse.body.code).toBe("INVALID_GLUCOSE_RECORD");
 
     const invalidResponse = await request(app)
       .post("/api/glucose")
       .set(auth(child.token))
-      .send({ ...body, value: true });
+      .send({ ...childBody, value: true });
     expect(invalidResponse.status).toBe(400);
     expect(invalidResponse.body.code).toBe("INVALID_GLUCOSE_RECORD");
 

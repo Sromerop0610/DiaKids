@@ -80,11 +80,17 @@ function createDatabase({
 
 function validBody(overrides = {}) {
   return {
-    childProfileId: childProfileId.toString(),
     value: 120,
     unit: "mg/dL",
     measuredAt: "2026-12-14T09:45:00.000Z",
     ...overrides,
+  };
+}
+
+function tutorBody(overrides = {}) {
+  return {
+    ...validBody(overrides),
+    childProfileId: childProfileId.toString(),
   };
 }
 
@@ -157,7 +163,7 @@ describe("POST /api/glucose", () => {
     const response = await postGlucose(
       app,
       tutorToken,
-      validBody({ value: 6.7, unit: "mmol/L" }),
+      tutorBody({ value: 6.7, unit: "mmol/L" }),
     );
 
     expect(response.status).toBe(201);
@@ -174,7 +180,7 @@ describe("POST /api/glucose", () => {
     const database = createDatabase({ link: null });
     const app = createApp(database);
 
-    const response = await postGlucose(app, otherTutorToken, validBody());
+    const response = await postGlucose(app, otherTutorToken, tutorBody());
 
     expect(response.status).toBe(404);
     expect(response.body.code).toBe("PROFILE_NOT_FOUND");
@@ -194,7 +200,6 @@ describe("POST /api/glucose", () => {
 
   it("responde 400 con datos ausentes o inválidos y no guarda nada", async () => {
     const invalidBodies = [
-      { childProfileId: "" },
       { value: null },
       { value: "" },
       { value: "120" },
@@ -237,18 +242,46 @@ describe("POST /api/glucose", () => {
     ).not.toHaveBeenCalled();
   });
 
-  it("responde 400 con un childProfileId mal formado", async () => {
-    const database = createDatabase();
-    const app = createApp(database);
+  it("un menor ignora el childProfileId enviado y usa su propio perfil", async () => {
+    for (const sentProfileId of [new ObjectId().toString(), "no-es-un-id"]) {
+      const database = createDatabase();
+      const app = createApp(database);
 
-    const response = await postGlucose(
-      app,
-      childToken,
-      validBody({ childProfileId: "no-es-un-id" }),
-    );
+      const response = await postGlucose(
+        app,
+        childToken,
+        validBody({ childProfileId: sentProfileId }),
+      );
 
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe("INVALID_GLUCOSE_RECORD");
-    expect(database.collections.glucoseRecords.insertOne).not.toHaveBeenCalled();
+      expect(response.status).toBe(201);
+      expect(response.body.record.childProfileId).toBe(childProfileId.toString());
+      expect(database.collections.childProfiles.findOne).toHaveBeenCalledWith({
+        userId: childId,
+      });
+
+      const saved = database.collections.glucoseRecords.insertOne.mock.calls[0][0];
+
+      expect(saved.childProfileId.toString()).toBe(childProfileId.toString());
+    }
+  });
+
+  it("responde 400 a un tutor sin childProfileId o con formato inválido", async () => {
+    for (const childProfileId of [undefined, "", "no-es-un-id"]) {
+      const database = createDatabase();
+      const app = createApp(database);
+      const body = { ...validBody(), childProfileId };
+
+      if (childProfileId === undefined) {
+        delete body.childProfileId;
+      }
+
+      const response = await postGlucose(app, tutorToken, body);
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_GLUCOSE_RECORD");
+      expect(
+        database.collections.glucoseRecords.insertOne,
+      ).not.toHaveBeenCalled();
+    }
   });
 });

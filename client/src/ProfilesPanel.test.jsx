@@ -79,7 +79,7 @@ describe("panel del tutor", () => {
 
     render(<ProfilesPanel user={{ role: "tutor" }} />);
 
-    expect(await screen.findByText("Lucía")).toBeInTheDocument();
+    expect((await screen.findAllByText("Lucía")).length).toBeGreaterThan(0);
     expect(screen.getByText("Vinculado")).toBeInTheDocument();
   });
 
@@ -99,7 +99,7 @@ describe("panel del tutor", () => {
 
     await user.click(screen.getByRole("button", { name: /reintentar/i }));
 
-    expect(await screen.findByText("Lucía")).toBeInTheDocument();
+    expect((await screen.findAllByText("Lucía")).length).toBeGreaterThan(0);
   });
 
   it("muestra el error del servidor al crear un perfil", async () => {
