@@ -126,7 +126,9 @@ export default function LoginForm({ onBack, onLoggedIn, message }) {
   return (
     <section className="auth-card" aria-labelledby="login-title">
       <p className="eyebrow">Acceso</p>
-      <h2 id="login-title" className="auth-title">Iniciar sesión</h2>
+      <h1 id="login-title" className="auth-title" tabIndex={-1}>
+        Iniciar sesión
+      </h1>
       {message?.text && (
         <p
           className={`auth-message auth-message--${

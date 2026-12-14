@@ -213,7 +213,9 @@ export default function RegisterForm({ onBack, onRegistered }) {
   return (
     <section className="auth-card" aria-labelledby="register-title">
       <p className="eyebrow">Crear cuenta</p>
-      <h2 id="register-title" className="auth-title">Regístrate</h2>
+      <h1 id="register-title" className="auth-title" tabIndex={-1}>
+        Regístrate
+      </h1>
       <form
         onSubmit={handleSubmit}
         className="auth-form"

@@ -360,6 +360,21 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* El foco programático de la vista aterriza en el h1, sin anillo. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.role-code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #edf7f1;
+  color: #244b43;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
 .auth-subtitle {
   margin: 0 0 20px;
   color: #5c716b;

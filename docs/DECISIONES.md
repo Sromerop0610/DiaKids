@@ -11,3 +11,7 @@ Ayuda de la IA: revisó el contrato real del servidor y el cliente, comparó man
 2026-12-14 · #77 · Formulario de registro: rol y contraseña  
 Abel aprobó sustituir el desplegable de rol por dos opciones visibles (Niño/a y Tutor/a) y añadir un botón de mostrar u ocultar la contraseña, sin campo de confirmación, porque el servidor no lo pide. Las validaciones del cliente replican las del servidor y los errores de duplicado se muestran junto al campo afectado.  
 Ayuda de la IA: comparó el formulario con el contrato de `authController.register` y propuso las dos alternativas de menor alcance.
+
+2026-12-14 · #77 · Rol desconocido, encabezados y foco al cambiar de vista  
+Abel aprobó mostrar un aviso con salida propia cuando el rol no se reconoce, pasar login, registro y dashboard a `h1` con foco en el encabezado al cambiar de vista y actualizar el título del documento por vista.  
+Ayuda de la IA: revisó `App`, `Dashboard` y los paneles, detectó la pantalla vacía de `ProfilesPanel` y el foco perdido al desmontar el botón pulsado.
