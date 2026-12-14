@@ -396,6 +396,105 @@ h1 {
   font-weight: 600;
 }
 
+.auth-hint {
+  margin: 4px 0 0;
+  color: #5c716b;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.auth-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.auth-fieldset > legend {
+  padding: 0;
+  margin-bottom: 2px;
+}
+
+.role-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cfe0d9;
+  border-radius: 10px;
+  background: #f8fcfa;
+  color: #244b43;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.role-option--selected {
+  border-color: #6cae94;
+  background: #edf7f1;
+}
+
+.role-option__input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #2f6f55;
+}
+
+.role-option__input:focus-visible {
+  outline: 3px solid #1f5f4a;
+  outline-offset: 2px;
+}
+
+.auth-input-group {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.auth-input-group .auth-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding-right: 104px;
+}
+
+.auth-input-action {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cfe0d9;
+  border-radius: 8px;
+  background: #edf7f1;
+  color: #244b43;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.auth-input-action:hover {
+  background: #e0efe8;
+}
+
+.auth-input-action:focus-visible {
+  outline: 3px solid #1f5f4a;
+  outline-offset: 2px;
+}
+
 .auth-input {
   min-height: 44px;
   padding: 10px 12px;
