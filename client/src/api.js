@@ -33,7 +33,12 @@ export async function apiFetch(path, options = {}) {
   }
 
   if (!res.ok) {
-    const error = new Error(data?.message || "Error en la petición");
+    const isServerError = res.status >= 500;
+    const error = new Error(
+      isServerError
+        ? "No se ha podido completar la operación. Inténtalo de nuevo."
+        : data?.message || "Error en la petición",
+    );
     error.status = res.status;
     if (typeof data?.code === "string") {
       error.code = data.code;

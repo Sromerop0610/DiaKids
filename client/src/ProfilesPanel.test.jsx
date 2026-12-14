@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ProfilesPanel from "./ProfilesPanel.jsx";
@@ -126,6 +126,7 @@ describe("panel del tutor", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "El apodo del perfil no es válido",
     );
+    expect(screen.getByLabelText(/apodo del perfil/i)).toHaveValue("Lucía");
     expect(screen.queryByText("ABCD2345")).not.toBeInTheDocument();
   });
 });
@@ -270,3 +271,47 @@ describe("panel del niño o la niña", () => {
     expect(codeInput).toHaveValue("ABCD2345");
   });
 });
+
+describe("rol desconocido", () => {
+  it("muestra un aviso y una salida en lugar de una pantalla vacía", async () => {
+    const user = userEvent.setup();
+    const onLogout = vi.fn();
+
+    render(<ProfilesPanel user={{ role: "admin" }} onLogout={onLogout} />);
+
+    const notice = screen.getByRole("region", {
+      name: /no podemos mostrar tus perfiles/i,
+    });
+
+    expect(notice).toHaveTextContent("admin");
+    expect(fetch).not.toHaveBeenCalled();
+
+    await user.click(
+      within(notice).getByRole("button", { name: "Cerrar sesión y salir" }),
+    );
+
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it("avisa cuando la cuenta no trae rol y no inventa una salida", () => {
+    render(<ProfilesPanel user={{}} />);
+
+    expect(
+      screen.getByRole("heading", {
+        name: /no podemos mostrar tus perfiles/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/no tiene un rol reconocible/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /cerrar sesión/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("trata el rol como texto y no como HTML", () => {
+    render(<ProfilesPanel user={{ role: "<b>admin</b>" }} />);
+
+    expect(screen.getByText("<b>admin</b>")).toBeInTheDocument();
+    expect(document.querySelector(".role-code b")).toBeNull();
+  });
+});
+

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "./api.js";
 import RegisterForm from "./RegisterForm.jsx";
 import LoginForm from "./LoginForm.jsx";
@@ -9,6 +9,13 @@ const messages = {
   connected: "La API responde y MongoDB también",
   databaseDown: "La API responde, pero MongoDB no está disponible",
   apiDown: "No se ha podido consultar la API",
+};
+
+const titles = {
+  home: "DiaKids · Tu espacio de cuidado",
+  login: "Iniciar sesión · DiaKids",
+  register: "Crear cuenta · DiaKids",
+  dashboard: "Mi espacio · DiaKids",
 };
 
 async function checkApi() {
@@ -38,6 +45,8 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [view, setView] = useState("home");
   const [loginMessage, setLoginMessage] = useState(null);
+  const mainRef = useRef(null);
+  const previousViewRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -98,6 +107,23 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
+    document.title = titles[view] || titles.home;
+
+    const previousView = previousViewRef.current;
+    previousViewRef.current = view;
+
+    if (previousView === null || previousView === view) {
+      return;
+    }
+
+    mainRef.current?.querySelector("h1")?.focus();
+  }, [view, authLoading]);
+
   function handleLoggedIn(userData) {
     setUser(userData);
     setLoginMessage(null);
@@ -118,22 +144,27 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <main className="page-shell">
+      <main className="page-shell" ref={mainRef}>
         <header className="topbar">
           <a className="brand" href="/" aria-label="DiaKids, inicio">
             <span className="brand-mark" aria-hidden="true">D</span>
             <span>DiaKids</span>
           </a>
         </header>
-        <section className="welcome-card">
-          <p className="intro">Cargando sesión…</p>
+        <section className="welcome-card" aria-labelledby="loading-title">
+          <div className="welcome-copy">
+            <h1 id="loading-title" tabIndex={-1}>Cargando tu sesión</h1>
+            <p className="intro" role="status" aria-live="polite">
+              Comprobando la conexión y tu sesión…
+            </p>
+          </div>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="page-shell">
+    <main className="page-shell" ref={mainRef}>
       <header className="topbar">
         <a className="brand" href="/" aria-label="DiaKids, inicio" onClick={(e) => { e.preventDefault(); setView(user ? "dashboard" : "home"); }}>
           <span className="brand-mark" aria-hidden="true">D</span>
@@ -165,7 +196,7 @@ export default function App() {
         <section className="welcome-card" aria-labelledby="welcome-title">
           <div className="welcome-copy">
             <p className="eyebrow">Hola, qué bueno verte</p>
-            <h1 id="welcome-title">Tu cuidado, paso a paso.</h1>
+            <h1 id="welcome-title" tabIndex={-1}>Tu cuidado, paso a paso.</h1>
             <p className="intro">
               Un lugar sencillo para acompañarte en tu día. Estamos preparando
               nuevas herramientas para ti y tu familia.
