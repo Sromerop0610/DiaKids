@@ -2,6 +2,9 @@ import { ObjectId } from "mongodb";
 import { buildGlucoseRecord } from "../models/glucoseRecord.js";
 import { getChildProfile } from "./profileService.js";
 
+const ISO_DATE_TIME_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
 export class GlucoseServiceError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -23,6 +26,36 @@ function toObjectId(value) {
   return null;
 }
 
+function normalizeMeasuredAt(value) {
+  if (value instanceof Date) {
+    return value;
+  }
+
+  if (typeof value !== "string") {
+    return value;
+  }
+
+  const candidate = value.trim();
+
+  if (!ISO_DATE_TIME_PATTERN.test(candidate)) {
+    return value;
+  }
+
+  return new Date(candidate);
+}
+
+export function serializeGlucoseRecord(record) {
+  return {
+    id: record._id.toString(),
+    childProfileId: record.childProfileId.toString(),
+    createdBy: record.createdBy.toString(),
+    value: record.value,
+    unit: record.unit,
+    measuredAt: record.measuredAt,
+    createdAt: record.createdAt,
+  };
+}
+
 export async function createGlucoseRecord({
   childProfiles,
   guardianChildLinks,
@@ -35,13 +68,23 @@ export async function createGlucoseRecord({
   measuredAt,
   now = new Date(),
 }) {
+  const profileId = toObjectId(childProfileId);
+
+  if (!profileId) {
+    throw new GlucoseServiceError(
+      400,
+      "INVALID_GLUCOSE_RECORD",
+      "childProfileId no es válido.",
+    );
+  }
+
   // Reutiliza la autorización de perfiles: menor titular o tutor con vínculo activo.
   const profile = await getChildProfile({
     childProfiles,
     guardianChildLinks,
     requesterId,
     requesterRole,
-    profileId: childProfileId,
+    profileId,
   });
 
   // El autor sale del usuario autenticado, nunca de un `createdBy` del cliente.
@@ -59,7 +102,7 @@ export async function createGlucoseRecord({
       createdBy: authorId,
       value,
       unit,
-      measuredAt,
+      measuredAt: normalizeMeasuredAt(measuredAt),
       now,
     });
   } catch (error) {

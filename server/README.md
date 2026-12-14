@@ -20,6 +20,73 @@ Copia `.env.example` a `.env` y ajusta los valores. No versiones `.env`.
 | `JWT_EXPIRES_IN` | Duración del token; `1h` por defecto. |
 | `LINK_CODE_SECRET` | Secreto de al menos 16 caracteres para hashear los códigos de vinculación. |
 
+## Endpoint `POST /api/glucose`
+
+Registra una lectura manual de glucosa. Requiere `Authorization: Bearer <token>` con rol `nino` o `tutor`. El autor se obtiene del token; un `createdBy` enviado en el cuerpo se ignora.
+
+| Campo | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| `childProfileId` | `string` | Sí | Identificador del perfil infantil. |
+| `value` | `number` | Sí | Glucosa medida; número finito y positivo. No se convierten cadenas ni booleanos. |
+| `unit` | `string` | Sí | Unidad admitida: `mg/dL` o `mmol/L`. |
+| `measuredAt` | `string` | Sí | Fecha y hora en ISO 8601 con zona horaria, por ejemplo `2026-12-14T09:45:00.000Z`. |
+
+Respuesta `201`:
+
+```json
+{
+  "status": "ok",
+  "record": {
+    "id": "674000000000000000000001",
+    "childProfileId": "674000000000000000000002",
+    "createdBy": "674000000000000000000003",
+    "value": 120,
+    "unit": "mg/dL",
+    "measuredAt": "2026-12-14T09:45:00.000Z",
+    "createdAt": "2026-12-14T09:46:00.000Z"
+  }
+}
+```
+
+Petición correcta:
+
+```bash
+curl -i -X POST http://localhost:3000/api/glucose \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
+    "childProfileId": "674000000000000000000002",
+    "value": 120,
+    "unit": "mg/dL",
+    "measuredAt": "2026-12-14T09:45:00.000Z"
+  }'
+```
+
+Petición incorrecta: `value` es booleano, no un número.
+
+```bash
+curl -i -X POST http://localhost:3000/api/glucose \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
+    "childProfileId": "674000000000000000000002",
+    "value": true,
+    "unit": "mg/dL",
+    "measuredAt": "2026-12-14T09:45:00.000Z"
+  }'
+```
+
+Errores principales:
+
+| Estado | Código | Situación |
+| --- | --- | --- |
+| `400` | `INVALID_GLUCOSE_RECORD` | Falta un campo, el `childProfileId` no tiene formato válido o el valor, la unidad o la fecha no son válidos. No se guarda nada. |
+| `401` | — | Falta el token o no es válido. |
+| `403` | — | El rol del token no es `nino` ni `tutor`. |
+| `404` | `PROFILE_NOT_FOUND` | El perfil no existe, el menor no es titular o el tutor no tiene vínculo activo. No se guarda nada. |
+
+No se han definido límites clínicos de glucosa. Este endpoint solo registra; no interpreta ni recomienda dosis. La consulta del historial (`GET /api/glucose`) queda para otra fase.
+
 ## Pruebas de integración con MongoDB
 
 Las pruebas de `tests/integration/` se ejecutan solo si existe `MONGODB_URI_TEST`. La base indicada debe ser de pruebas: el test crea una base derivada con sufijo único y la elimina al terminar.
