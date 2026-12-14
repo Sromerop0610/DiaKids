@@ -1,0 +1,291 @@
+import { ObjectId } from "mongodb";
+import { describe, expect, it, vi } from "vitest";
+import { GUARDIAN_CHILD_LINK_STATUS } from "../src/models/guardianChildLink.js";
+import { createGlucoseRecord } from "../src/services/glucoseService.js";
+
+const childProfileId = new ObjectId();
+const childId = new ObjectId();
+const guardianId = new ObjectId();
+const otherUserId = new ObjectId();
+const now = new Date("2026-12-14T10:00:00.000Z");
+const measuredAt = new Date("2026-12-14T09:45:00.000Z");
+
+function activeProfile(overrides = {}) {
+  return {
+    _id: childProfileId,
+    userId: childId,
+    nickname: "Lucía",
+    ...overrides,
+  };
+}
+
+function activeLink(overrides = {}) {
+  return {
+    guardianId,
+    childProfileId,
+    status: GUARDIAN_CHILD_LINK_STATUS.ACTIVE,
+    ...overrides,
+  };
+}
+
+function buildMocks({ profile = activeProfile(), link = null } = {}) {
+  return {
+    childProfiles: {
+      findOne: vi.fn().mockResolvedValue(profile),
+    },
+    guardianChildLinks: {
+      findOne: vi.fn().mockResolvedValue(link),
+    },
+    glucoseRecords: {
+      insertOne: vi.fn().mockResolvedValue({ insertedId: new ObjectId() }),
+    },
+  };
+}
+
+function glucoseInput(overrides = {}) {
+  return {
+    childProfileId: childProfileId.toString(),
+    value: 120,
+    unit: "mg/dL",
+    measuredAt,
+    now,
+    ...overrides,
+  };
+}
+
+describe("createGlucoseRecord", () => {
+  it("permite registrar una lectura al menor titular del perfil", async () => {
+    const mocks = buildMocks();
+
+    const record = await createGlucoseRecord({
+      ...mocks,
+      requesterId: childId.toString(),
+      requesterRole: "nino",
+      ...glucoseInput(),
+    });
+
+    expect(mocks.childProfiles.findOne).toHaveBeenCalledWith({
+      _id: childProfileId,
+      userId: childId,
+    });
+    expect(mocks.guardianChildLinks.findOne).not.toHaveBeenCalled();
+    expect(record).toMatchObject({
+      childProfileId,
+      createdBy: childId,
+      value: 120,
+      unit: "mg/dL",
+      measuredAt,
+      createdAt: now,
+    });
+    expect(record._id).toBeInstanceOf(ObjectId);
+    expect(mocks.glucoseRecords.insertOne).toHaveBeenCalledWith(record);
+  });
+
+  it("permite registrar una lectura a un tutor con vínculo activo", async () => {
+    const mocks = buildMocks({ link: activeLink() });
+
+    const record = await createGlucoseRecord({
+      ...mocks,
+      requesterId: guardianId.toString(),
+      requesterRole: "tutor",
+      ...glucoseInput({ value: 6.7, unit: "mmol/L" }),
+    });
+
+    expect(mocks.guardianChildLinks.findOne).toHaveBeenCalledWith({
+      guardianId,
+      childProfileId,
+      status: GUARDIAN_CHILD_LINK_STATUS.ACTIVE,
+    });
+    expect(mocks.childProfiles.findOne).toHaveBeenCalledWith({
+      _id: childProfileId,
+    });
+    expect(record).toMatchObject({
+      childProfileId,
+      createdBy: guardianId,
+      value: 6.7,
+      unit: "mmol/L",
+    });
+    expect(mocks.glucoseRecords.insertOne).toHaveBeenCalledOnce();
+  });
+
+  it("toma el autor del usuario autenticado e ignora un createdBy ajeno", async () => {
+    const mocks = buildMocks();
+
+    const record = await createGlucoseRecord({
+      ...mocks,
+      requesterId: childId.toString(),
+      requesterRole: "nino",
+      ...glucoseInput({ createdBy: otherUserId, authorId: otherUserId }),
+    });
+
+    expect(record.createdBy.equals(childId)).toBe(true);
+    expect(record.createdBy.equals(otherUserId)).toBe(false);
+  });
+
+  it("rechaza a un tutor sin vínculo activo sin guardar la lectura", async () => {
+    const mocks = buildMocks({ link: null });
+
+    await expect(
+      createGlucoseRecord({
+        ...mocks,
+        requesterId: guardianId.toString(),
+        requesterRole: "tutor",
+        ...glucoseInput(),
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: "PROFILE_NOT_FOUND",
+    });
+
+    expect(mocks.glucoseRecords.insertOne).not.toHaveBeenCalled();
+  });
+
+  it("rechaza a un menor que no es titular del perfil", async () => {
+    const mocks = buildMocks({ profile: null });
+
+    await expect(
+      createGlucoseRecord({
+        ...mocks,
+        requesterId: otherUserId.toString(),
+        requesterRole: "nino",
+        ...glucoseInput(),
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: "PROFILE_NOT_FOUND",
+    });
+
+    expect(mocks.childProfiles.findOne).toHaveBeenCalledWith({
+      _id: childProfileId,
+      userId: otherUserId,
+    });
+    expect(mocks.glucoseRecords.insertOne).not.toHaveBeenCalled();
+  });
+
+  it("rechaza un perfil inexistente o con identificador inválido", async () => {
+    const missingProfile = buildMocks({ profile: null });
+
+    await expect(
+      createGlucoseRecord({
+        ...missingProfile,
+        requesterId: childId.toString(),
+        requesterRole: "nino",
+        ...glucoseInput({ childProfileId: new ObjectId().toString() }),
+      }),
+    ).rejects.toMatchObject({ status: 404, code: "PROFILE_NOT_FOUND" });
+
+    const invalidProfileId = buildMocks();
+
+    await expect(
+      createGlucoseRecord({
+        ...invalidProfileId,
+        requesterId: childId.toString(),
+        requesterRole: "nino",
+        ...glucoseInput({ childProfileId: "no-es-un-id" }),
+      }),
+    ).rejects.toMatchObject({ status: 404, code: "PROFILE_NOT_FOUND" });
+
+    expect(missingProfile.glucoseRecords.insertOne).not.toHaveBeenCalled();
+    expect(invalidProfileId.glucoseRecords.insertOne).not.toHaveBeenCalled();
+  });
+
+  it("rechaza valores vacíos, booleanos, cadenas y no finitos", async () => {
+    const invalidValues = [
+      undefined,
+      null,
+      "",
+      " ",
+      "120",
+      true,
+      false,
+      [],
+      {},
+      Number.NaN,
+      Infinity,
+      -Infinity,
+      0,
+      -5,
+    ];
+
+    for (const value of invalidValues) {
+      const mocks = buildMocks();
+
+      await expect(
+        createGlucoseRecord({
+          ...mocks,
+          requesterId: childId.toString(),
+          requesterRole: "nino",
+          ...glucoseInput({ value }),
+        }),
+      ).rejects.toMatchObject({
+        status: 400,
+        code: "INVALID_GLUCOSE_RECORD",
+      });
+
+      expect(mocks.glucoseRecords.insertOne).not.toHaveBeenCalled();
+    }
+  });
+
+  it("rechaza una unidad ausente o no admitida", async () => {
+    for (const unit of [undefined, null, "", "g/L", "MG/DL", 120]) {
+      const mocks = buildMocks();
+
+      await expect(
+        createGlucoseRecord({
+          ...mocks,
+          requesterId: childId.toString(),
+          requesterRole: "nino",
+          ...glucoseInput({ unit }),
+        }),
+      ).rejects.toMatchObject({
+        status: 400,
+        code: "INVALID_GLUCOSE_RECORD",
+      });
+
+      expect(mocks.glucoseRecords.insertOne).not.toHaveBeenCalled();
+    }
+  });
+
+  it("rechaza una fecha ausente o no válida", async () => {
+    const invalidDates = [
+      undefined,
+      null,
+      "2026-12-14T09:45:00.000Z",
+      new Date("fecha-inválida"),
+      123,
+    ];
+
+    for (const date of invalidDates) {
+      const mocks = buildMocks();
+
+      await expect(
+        createGlucoseRecord({
+          ...mocks,
+          requesterId: childId.toString(),
+          requesterRole: "nino",
+          ...glucoseInput({ measuredAt: date }),
+        }),
+      ).rejects.toMatchObject({
+        status: 400,
+        code: "INVALID_GLUCOSE_RECORD",
+      });
+
+      expect(mocks.glucoseRecords.insertOne).not.toHaveBeenCalled();
+    }
+  });
+
+  it("propaga los fallos de MongoDB sin devolver una lectura guardada", async () => {
+    const mocks = buildMocks();
+    const databaseError = new Error("MongoDB no disponible");
+    mocks.glucoseRecords.insertOne.mockRejectedValue(databaseError);
+
+    await expect(
+      createGlucoseRecord({
+        ...mocks,
+        requesterId: childId.toString(),
+        requesterRole: "nino",
+        ...glucoseInput(),
+      }),
+    ).rejects.toBe(databaseError);
+  });
+});
