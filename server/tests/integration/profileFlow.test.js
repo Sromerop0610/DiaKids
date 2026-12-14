@@ -324,5 +324,18 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
         (index) => index.name === "uniq_guardian_child_link",
       ),
     ).toMatchObject({ unique: true });
+
+    const glucoseIndexes = await database.db
+      .collection("glucoseRecords")
+      .listIndexes()
+      .toArray();
+
+    expect(
+      glucoseIndexes.find(
+        (index) => index.name === "glucose_records_by_profile_measured_at",
+      ),
+    ).toMatchObject({
+      key: { childProfileId: 1, measuredAt: -1 },
+    });
   }, 20000);
 });
