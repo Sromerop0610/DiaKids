@@ -94,7 +94,7 @@ export default function LoginForm({ onBack, onLoggedIn, message }) {
       } else {
         setError(err.message || "No se pudo iniciar sesión");
       }
-      setCanRetry(err.status === 0);
+      setCanRetry(err.status === 0 || err.status >= 500);
     } finally {
       setLoading(false);
     }

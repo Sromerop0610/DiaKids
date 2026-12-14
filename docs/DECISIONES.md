@@ -15,3 +15,7 @@ Ayuda de la IA: comparó el formulario con el contrato de `authController.regist
 2026-12-14 · #77 · Rol desconocido, encabezados y foco al cambiar de vista  
 Abel aprobó mostrar un aviso con salida propia cuando el rol no se reconoce, pasar login, registro y dashboard a `h1` con foco en el encabezado al cambiar de vista y actualizar el título del documento por vista.  
 Ayuda de la IA: revisó `App`, `Dashboard` y los paneles, detectó la pantalla vacía de `ProfilesPanel` y el foco perdido al desmontar el botón pulsado.
+
+2026-12-14 · #77 · Mensaje de error 5xx y cierre del alcance  
+Abel decidió un mensaje propio para los errores 5xx con opción de reintentar en login y registro, conservar el apodo si falla el alta y alinear el foco del enlace de marca. Se descartó el `ErrorBoundary`; lo de `nino`/`tutor` y el alcance sin edición ni desvinculación se anotará en la pull request.  
+Ayuda de la IA: contrastó los criterios de la issue con la rama, detectó el mensaje genérico de `api.js` y propuso el cambio mínimo.

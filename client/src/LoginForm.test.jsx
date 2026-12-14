@@ -126,7 +126,7 @@ describe("LoginForm", () => {
     fetch.mockResolvedValue(
       jsonResponse(
         { status: "error", message: "No se pudo iniciar sesión" },
-        500,
+        400,
       ),
     );
 
@@ -142,5 +142,37 @@ describe("LoginForm", () => {
     expect(
       screen.queryByRole("button", { name: /reintentar/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("permite reintentar cuando el servidor falla", async () => {
+    const user = userEvent.setup();
+    const onLoggedIn = vi.fn();
+
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "error", message: "Error interno" }, 500),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          status: "ok",
+          token: "tok123",
+          user: loggedUser,
+        }),
+      );
+
+    render(<LoginForm onBack={vi.fn()} onLoggedIn={onLoggedIn} />);
+
+    await user.type(screen.getByLabelText(/usuario/i), "nino1");
+    await user.type(screen.getByLabelText(/contraseña/i), "secret1");
+    await user.click(screen.getByRole("button", { name: /^entrar$/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se ha podido completar la operación. Inténtalo de nuevo.",
+    );
+
+    await user.click(screen.getByRole("button", { name: /reintentar/i }));
+
+    await waitFor(() => expect(onLoggedIn).toHaveBeenCalledWith(loggedUser));
+    expect(localStorage.getItem("diakids_token")).toBe("tok123");
   });
 });

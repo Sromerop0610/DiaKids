@@ -165,8 +165,41 @@ describe("RegisterForm", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("permite reintentar cuando la API no responde", async () => {
+  it("permite reintentar cuando el servidor falla", async () => {
     const user = userEvent.setup();
+    const onRegistered = vi.fn();
+
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "error", message: "Error interno" }, 500),
+      )
+      .mockResolvedValueOnce(registerSuccess);
+
+    render(<RegisterForm onBack={vi.fn()} onRegistered={onRegistered} />);
+
+    await user.type(
+      screen.getByLabelText(/cómo prefiere que le llamemos/i),
+      "Ana",
+    );
+    await user.type(screen.getByLabelText(/usuario/i), "ana1");
+    await user.type(screen.getByLabelText(/contraseña/i), "secret1");
+    await user.click(screen.getByRole("button", { name: /^registrarse$/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se ha podido completar la operación. Inténtalo de nuevo.",
+    );
+
+    await user.click(screen.getByRole("button", { name: /reintentar/i }));
+
+    await waitFor(() =>
+      expect(onRegistered).toHaveBeenCalledWith(
+        "Registro completado. Ya puedes iniciar sesión.",
+      ),
+    );
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("permite reintentar cuando la API no responde", async () => {    const user = userEvent.setup();
     const onRegistered = vi.fn();
 
     fetch

@@ -159,8 +159,10 @@ export default function RegisterForm({ onBack, onRegistered }) {
       if (err.status === 0) {
         setError("No se ha podido conectar con la API");
         setCanRetry(true);
-      } else {
-        const field = fieldForServerMessage(err.message);
+      } else if (err.status >= 500) {
+        setError(err.message);
+        setCanRetry(true);
+      } else {        const field = fieldForServerMessage(err.message);
 
         if (field) {
           setFieldErrors({ [field]: err.message });

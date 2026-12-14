@@ -126,6 +126,7 @@ describe("panel del tutor", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "El apodo del perfil no es válido",
     );
+    expect(screen.getByLabelText(/apodo del perfil/i)).toHaveValue("Lucía");
     expect(screen.queryByText("ABCD2345")).not.toBeInTheDocument();
   });
 });
