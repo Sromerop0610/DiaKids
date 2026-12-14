@@ -3,3 +3,7 @@
 2026-12-11 · #71 · Vinculación tutor-menor  
 El estudio eligió la opción A: el tutor crea el perfil pendiente y recibe un código de un solo uso; el niño/a canjea el código desde su cuenta y el servidor crea el vínculo tutor-menor. Se descartaron que el niño/a generase el código y que el tutor crease directamente la cuenta infantil.  
 Ayuda de la IA: comparó los flujos, revisó la dependencia DKS-S2-02 y propuso invitaciones con hash, caducidad y consumo atómico.
+
+2026-12-14 · #77 · Roles y alcance de las pantallas de acceso  
+Abel decidió mantener `nino`/`tutor` en el contrato y no tocar el backend, porque las issues anteriores ya están integradas; en el cliente se mostrará un aviso claro ante un rol desconocido. El alcance de #77 se limita a acceso, alta, vinculación y listado, sin edición ni desvinculación. Se empieza por un vertical de login para asentar mobile-first, accesibilidad, validaciones y errores.  
+Ayuda de la IA: revisó el contrato real del servidor y el cliente, comparó mantener los roles frente a migrarlos y ordenó el alcance según los criterios de la issue.
