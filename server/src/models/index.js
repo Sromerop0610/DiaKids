@@ -5,12 +5,14 @@ import {
 } from "./guardianChildLink.js";
 import { LINK_INVITATION_COLLECTION, linkInvitationIndexes } from "./linkInvitation.js";
 import { FOOD_COLLECTION, foodIndexes } from "./food.js";
+import { MEAL_COLLECTION, mealIndexes } from "./meal.js";
 
 export const MODEL_COLLECTIONS = Object.freeze([
   { name: CHILD_PROFILE_COLLECTION, indexes: childProfileIndexes },
   { name: LINK_INVITATION_COLLECTION, indexes: linkInvitationIndexes },
   { name: GUARDIAN_CHILD_LINK_COLLECTION, indexes: guardianChildLinkIndexes },
   { name: FOOD_COLLECTION, indexes: foodIndexes },
+  { name: MEAL_COLLECTION, indexes: mealIndexes },
 ]);
 
 export function getModelCollections(database) {
@@ -23,6 +25,7 @@ export function getModelCollections(database) {
     linkInvitations: database.db.collection(LINK_INVITATION_COLLECTION),
     guardianChildLinks: database.db.collection(GUARDIAN_CHILD_LINK_COLLECTION),
     foods: database.db.collection(FOOD_COLLECTION),
+    meals: database.db.collection(MEAL_COLLECTION),
   };
 }
 

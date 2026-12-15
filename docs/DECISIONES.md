@@ -27,3 +27,7 @@ Ayuda de la IA: comparó las tres formas de guardar los hidratos y el coste de c
 2026-12-15 · #80 · Instantánea de la comida y límites de porciones  
 Abel decidió que cada línea de comida copie `foodId`, nombre, texto de porción, `carbsPerPortion`, las porciones y los gramos de hidratos calculados de esa línea, más el total de la comida, para que el historial no cambie al editar el catálogo. Las porciones admiten hasta 2 decimales entre 0,25 y 20; se rechazan 0, negativos, no numéricos y fuera de rango. El total conserva el decimal, redondeado a 2 decimales sólo para evitar errores de coma flotante.  
 Ayuda de la IA: propuso los campos de la instantánea y los límites a partir del caso de error de la issue.
+
+2026-12-15 · #80 · Quién crea comidas y cómo llega el menor  
+Abel eligió que puedan crear comidas el menor titular y el tutor con vínculo activo, porque con niños pequeños a veces apunta la comida el padre, y que cada comida guarde por separado `childProfileId` y `createdBy`. Si pide un niño, el servidor saca su perfil del token y rechaza un `childProfileId` que no sea el suyo; si pide un tutor, manda `childProfileId` y el servidor exige vínculo activo en `guardianChildLinks`. Se descartaron el id uniforme para todos y dos rutas separadas por rol. Se usa `childProfileId`, como en el resto de modelos.  
+Ayuda de la IA: comparó las tres formas de identificar al menor y el coste de permisos y pruebas de cada una para la pantalla de DKS-S3-04.
