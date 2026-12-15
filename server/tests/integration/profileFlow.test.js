@@ -284,6 +284,108 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
     expect(invitation.usedBy).toBeNull();
   }, 20000);
 
+  it("guarda lecturas de glucosa del menor y del tutor y rechaza al resto", async () => {
+    const tutor = await createUser("tutor");
+    const child = await createUser("nino");
+    const otherTutor = await createUser("tutor");
+    const otherChild = await createUser("nino");
+    const created = await createProfile(tutor.token);
+    const profileId = created.profile.id;
+
+    const linked = await redeem(child.token, created.invitation.code);
+    expect(linked.status).toBe(200);
+
+    const measuredAt = "2026-12-14T09:45:00.000Z";
+    const childBody = {
+      value: 120,
+      unit: "mg/dL",
+      measuredAt,
+    };
+    const tutorBody = { ...childBody, childProfileId: profileId };
+
+    const childResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(child.token))
+      .send(childBody);
+
+    expect(childResponse.status).toBe(201);
+    expect(childResponse.body.record).toMatchObject({
+      childProfileId: profileId,
+      createdBy: child.user.id,
+      value: 120,
+      unit: "mg/dL",
+      measuredAt,
+    });
+
+    // El menor no puede elegir otro perfil: el servidor usa el de su cuenta.
+    const foreignProfileResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(child.token))
+      .send({ ...childBody, childProfileId: new ObjectId().toString() });
+
+    expect(foreignProfileResponse.status).toBe(201);
+    expect(foreignProfileResponse.body.record.childProfileId).toBe(profileId);
+
+    const tutorResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(tutor.token))
+      .send({ ...tutorBody, value: 6.7, unit: "mmol/L" });
+
+    expect(tutorResponse.status).toBe(201);
+    expect(tutorResponse.body.record.childProfileId).toBe(profileId);
+    expect(tutorResponse.body.record.createdBy).toBe(tutor.user.id);
+
+    const childStored = await database.db
+      .collection("glucoseRecords")
+      .findOne({ _id: new ObjectId(childResponse.body.record.id) });
+
+    expect(childStored).toMatchObject({
+      childProfileId: new ObjectId(profileId),
+      createdBy: new ObjectId(child.user.id),
+      value: 120,
+      unit: "mg/dL",
+    });
+    expect(childStored.measuredAt.toISOString()).toBe(measuredAt);
+
+    const beforeRejected = await database.db
+      .collection("glucoseRecords")
+      .countDocuments({ childProfileId: new ObjectId(profileId) });
+
+    const otherTutorResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(otherTutor.token))
+      .send(tutorBody);
+    expect(otherTutorResponse.status).toBe(404);
+    expect(otherTutorResponse.body.code).toBe("PROFILE_NOT_FOUND");
+
+    const otherChildResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(otherChild.token))
+      .send({ ...childBody, childProfileId: profileId });
+    expect(otherChildResponse.status).toBe(404);
+    expect(otherChildResponse.body.code).toBe("PROFILE_NOT_FOUND");
+
+    const tutorWithoutProfileResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(tutor.token))
+      .send(childBody);
+    expect(tutorWithoutProfileResponse.status).toBe(400);
+    expect(tutorWithoutProfileResponse.body.code).toBe("INVALID_GLUCOSE_RECORD");
+
+    const invalidResponse = await request(app)
+      .post("/api/glucose")
+      .set(auth(child.token))
+      .send({ ...childBody, value: true });
+    expect(invalidResponse.status).toBe(400);
+    expect(invalidResponse.body.code).toBe("INVALID_GLUCOSE_RECORD");
+
+    const afterRejected = await database.db
+      .collection("glucoseRecords")
+      .countDocuments({ childProfileId: new ObjectId(profileId) });
+
+    expect(afterRejected).toBe(beforeRejected);
+  }, 20000);
+
   it("crea los índices únicos, parciales y TTL necesarios", async () => {
     const childIndexes = await database.db
       .collection("childProfiles")
@@ -324,5 +426,18 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
         (index) => index.name === "uniq_guardian_child_link",
       ),
     ).toMatchObject({ unique: true });
+
+    const glucoseIndexes = await database.db
+      .collection("glucoseRecords")
+      .listIndexes()
+      .toArray();
+
+    expect(
+      glucoseIndexes.find(
+        (index) => index.name === "glucose_records_by_profile_measured_at",
+      ),
+    ).toMatchObject({
+      key: { childProfileId: 1, measuredAt: -1 },
+    });
   }, 20000);
 });

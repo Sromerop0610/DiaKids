@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "./api.js";
+import GlucoseForm from "./GlucoseForm.jsx";
 
 export default function ChildProfile() {
   const [profile, setProfile] = useState(null);
@@ -135,6 +136,7 @@ export default function ChildProfile() {
             desde su cuenta.
           </p>
           <p className="profile-badge">Vinculado</p>
+          <GlucoseForm />
         </>
       )}
 

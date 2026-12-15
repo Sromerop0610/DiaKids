@@ -8,6 +8,12 @@ import {
   normalizeNickname,
 } from "../src/models/childProfile.js";
 import {
+  GLUCOSE_RECORD_COLLECTION,
+  GLUCOSE_UNIT_VALUES,
+  buildGlucoseRecord,
+  glucoseRecordIndexes,
+} from "../src/models/glucoseRecord.js";
+import {
   GUARDIAN_CHILD_LINK_COLLECTION,
   GUARDIAN_CHILD_LINK_STATUS,
   buildGuardianChildLink,
@@ -27,6 +33,7 @@ describe("modelos de perfiles infantiles", () => {
     expect(CHILD_PROFILE_COLLECTION).toBe("childProfiles");
     expect(LINK_INVITATION_COLLECTION).toBe("linkInvitations");
     expect(GUARDIAN_CHILD_LINK_COLLECTION).toBe("guardianChildLinks");
+    expect(GLUCOSE_RECORD_COLLECTION).toBe("glucoseRecords");
   });
 
   it("define el índice único parcial que permite perfiles pendientes", () => {
@@ -78,6 +85,93 @@ describe("modelos de perfiles infantiles", () => {
     expect(() =>
       buildPendingChildProfile({ nickname: "Lucía", createdBy: "tutor" }),
     ).toThrow(TypeError);
+  });
+});
+
+describe("modelos de lecturas de glucosa", () => {
+  it("define el índice compuesto por perfil y fecha descendente", () => {
+    expect(glucoseRecordIndexes).toEqual([
+      expect.objectContaining({
+        key: { childProfileId: 1, measuredAt: -1 },
+        name: "glucose_records_by_profile_measured_at",
+      }),
+    ]);
+  });
+
+  it("admite las unidades de medida previstas", () => {
+    expect(GLUCOSE_UNIT_VALUES).toEqual(["mg/dL", "mmol/L"]);
+  });
+
+  it("crea la lectura con identificador, referencias, valor y fecha", () => {
+    const childProfileId = new ObjectId();
+    const createdBy = new ObjectId();
+    const measuredAt = new Date("2026-12-14T09:30:00.000Z");
+    const now = new Date("2026-12-14T09:31:00.000Z");
+
+    const record = buildGlucoseRecord({
+      childProfileId,
+      createdBy,
+      value: 120,
+      unit: "mg/dL",
+      measuredAt,
+      now,
+    });
+
+    expect(record._id).toBeInstanceOf(ObjectId);
+    expect(record).toMatchObject({
+      childProfileId,
+      createdBy,
+      value: 120,
+      unit: "mg/dL",
+      measuredAt,
+      createdAt: now,
+    });
+  });
+
+  it("rechaza valores vacíos, no numéricos o no positivos", () => {
+    const base = {
+      childProfileId: new ObjectId(),
+      createdBy: new ObjectId(),
+      unit: "mg/dL",
+      measuredAt: new Date("2026-12-14T09:30:00.000Z"),
+    };
+
+    for (const value of [undefined, null, "120", Number.NaN, Infinity, 0, -1]) {
+      expect(() => buildGlucoseRecord({ ...base, value })).toThrow(TypeError);
+    }
+  });
+
+  it("rechaza una unidad ausente o no admitida", () => {
+    const base = {
+      childProfileId: new ObjectId(),
+      createdBy: new ObjectId(),
+      value: 120,
+      measuredAt: new Date("2026-12-14T09:30:00.000Z"),
+    };
+
+    for (const unit of [undefined, "", "g/L"]) {
+      expect(() => buildGlucoseRecord({ ...base, unit })).toThrow(TypeError);
+    }
+  });
+
+  it("rechaza una fecha no válida y referencias que no sean ObjectId", () => {
+    const base = {
+      childProfileId: new ObjectId(),
+      createdBy: new ObjectId(),
+      value: 6.7,
+      unit: "mmol/L",
+      measuredAt: new Date("2026-12-14T09:30:00.000Z"),
+    };
+
+    expect(() =>
+      buildGlucoseRecord({ ...base, measuredAt: new Date("no-es-fecha") }),
+    ).toThrow(TypeError);
+    expect(() =>
+      buildGlucoseRecord({ ...base, childProfileId: "menor" }),
+    ).toThrow(TypeError);
+    expect(() => buildGlucoseRecord({ ...base, createdBy: "tutor" })).toThrow(
+      TypeError,
+    );
   });
 });
 
@@ -189,7 +283,7 @@ describe("ensureModelIndexes", () => {
 
     await ensureModelIndexes(database);
 
-    expect(MODEL_COLLECTIONS).toHaveLength(5);
+    expect(MODEL_COLLECTIONS).toHaveLength(6);
 
     for (const { name, indexes } of MODEL_COLLECTIONS) {
       expect(database.collection).toHaveBeenCalledWith(name);

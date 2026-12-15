@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ProfilesPanel from "./ProfilesPanel.jsx";
@@ -17,6 +17,16 @@ const linkedProfile = {
   linked: true,
   createdAt: "2026-12-11T10:00:00.000Z",
   updatedAt: "2026-12-11T10:00:00.000Z",
+};
+
+const savedGlucoseRecord = {
+  id: "record-1",
+  childProfileId: "profile-1",
+  createdBy: "user-1",
+  value: 120,
+  unit: "mg/dL",
+  measuredAt: "2026-12-14T09:45:00.000Z",
+  createdAt: "2026-12-14T09:46:00.000Z",
 };
 
 beforeEach(() => {
@@ -79,7 +89,7 @@ describe("panel del tutor", () => {
 
     render(<ProfilesPanel user={{ role: "tutor" }} />);
 
-    expect(await screen.findByText("Lucía")).toBeInTheDocument();
+    expect((await screen.findAllByText("Lucía")).length).toBeGreaterThan(0);
     expect(screen.getByText("Vinculado")).toBeInTheDocument();
   });
 
@@ -99,7 +109,7 @@ describe("panel del tutor", () => {
 
     await user.click(screen.getByRole("button", { name: /reintentar/i }));
 
-    expect(await screen.findByText("Lucía")).toBeInTheDocument();
+    expect((await screen.findAllByText("Lucía")).length).toBeGreaterThan(0);
   });
 
   it("muestra el error del servidor al crear un perfil", async () => {
@@ -128,6 +138,73 @@ describe("panel del tutor", () => {
     );
     expect(screen.getByLabelText(/apodo del perfil/i)).toHaveValue("Lucía");
     expect(screen.queryByText("ABCD2345")).not.toBeInTheDocument();
+  });
+
+  it("registra una lectura en el perfil vinculado desde el panel del tutor", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profiles: [linkedProfile] }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", record: savedGlucoseRecord }, 201),
+      );
+
+    render(<ProfilesPanel user={{ role: "tutor" }} />);
+
+    await screen.findAllByText("Lucía");
+    await user.type(screen.getByLabelText(/^valor$/i), "120");
+    fireEvent.change(screen.getByLabelText(/fecha y hora/i), {
+      target: { value: "2026-12-14T09:45" },
+    });
+    await user.click(screen.getByRole("button", { name: /guardar lectura/i }));
+
+    expect(
+      await screen.findByText("Lectura de 120 mg/dL guardada correctamente."),
+    ).toBeInTheDocument();
+
+    const [url, options] = fetch.mock.calls[1];
+
+    expect(url).toBe("/api/glucose");
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(options.body)).toEqual({
+      childProfileId: "profile-1",
+      value: 120,
+      unit: "mg/dL",
+      measuredAt: new Date("2026-12-14T09:45").toISOString(),
+    });
+  });
+
+  it("muestra el error del servidor al guardar una lectura", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profiles: [linkedProfile] }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "INVALID_GLUCOSE_RECORD",
+            message: "value debe ser un número positivo.",
+          },
+          400,
+        ),
+      );
+
+    render(<ProfilesPanel user={{ role: "tutor" }} />);
+
+    await screen.findAllByText("Lucía");
+    await user.type(screen.getByLabelText(/^valor$/i), "120");
+    await user.click(screen.getByRole("button", { name: /guardar lectura/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "value debe ser un número positivo.",
+    );
+    expect(
+      screen.queryByText(/guardada correctamente/i),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/^valor$/i)).toHaveValue(120);
   });
 });
 
@@ -269,6 +346,101 @@ describe("panel del niño o la niña", () => {
       "Código de vinculación inválido o caducado",
     );
     expect(codeInput).toHaveValue("ABCD2345");
+  });
+
+  it("no muestra el formulario de glucosa si aún no tiene perfil", async () => {
+    fetch.mockResolvedValueOnce(
+      jsonResponse(
+        {
+          status: "error",
+          code: "PROFILE_NOT_FOUND",
+          message: "Perfil no encontrado",
+        },
+        404,
+      ),
+    );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    expect(
+      await screen.findByLabelText(/código de vinculación/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", {
+        name: /registrar una lectura de glucosa/i,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("registra una lectura desde el panel del menor sin enviar childProfileId", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profile: linkedProfile }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", record: savedGlucoseRecord }, 201),
+      );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    expect(
+      await screen.findByRole("heading", { name: /hola, lucía/i }),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/^valor$/i), "120");
+    fireEvent.change(screen.getByLabelText(/fecha y hora/i), {
+      target: { value: "2026-12-14T09:45" },
+    });
+    await user.click(screen.getByRole("button", { name: /guardar lectura/i }));
+
+    expect(
+      await screen.findByText("Lectura de 120 mg/dL guardada correctamente."),
+    ).toBeInTheDocument();
+
+    const body = JSON.parse(fetch.mock.calls[1][1].body);
+
+    expect(fetch.mock.calls[1][0]).toBe("/api/glucose");
+    expect(body).toEqual({
+      value: 120,
+      unit: "mg/dL",
+      measuredAt: new Date("2026-12-14T09:45").toISOString(),
+    });
+    expect(body).not.toHaveProperty("childProfileId");
+  });
+
+  it("muestra el error del servidor al guardar una lectura del menor", async () => {
+    const user = userEvent.setup();
+    fetch
+      .mockResolvedValueOnce(
+        jsonResponse({ status: "ok", profile: linkedProfile }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            status: "error",
+            code: "PROFILE_NOT_FOUND",
+            message: "Perfil no encontrado",
+          },
+          404,
+        ),
+      );
+
+    render(<ProfilesPanel user={{ role: "nino" }} />);
+
+    expect(
+      await screen.findByRole("heading", { name: /hola, lucía/i }),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/^valor$/i), "120");
+    await user.click(screen.getByRole("button", { name: /guardar lectura/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "El perfil no está disponible o no tienes permiso para registrar lecturas en él.",
+    );
+    expect(
+      screen.queryByText(/guardada correctamente/i),
+    ).not.toBeInTheDocument();
   });
 });
 
