@@ -19,3 +19,11 @@ Ayuda de la IA: revisó `App`, `Dashboard` y los paneles, detectó la pantalla v
 2026-12-14 · #77 · Mensaje de error 5xx y cierre del alcance  
 Abel decidió un mensaje propio para los errores 5xx con opción de reintentar en login y registro, conservar el apodo si falla el alta y alinear el foco del enlace de marca. Se descartó el `ErrorBoundary`; lo de `nino`/`tutor` y el alcance sin edición ni desvinculación se anotará en la pull request.  
 Ayuda de la IA: contrastó los criterios de la issue con la rama, detectó el mensaje genérico de `api.js` y propuso el cambio mínimo.
+
+2026-12-15 · #80 · Unidad de los hidratos del catálogo  
+Abel eligió guardar cada alimento con los gramos de hidratos de una porción habitual (`carbsPerPortion`) y el texto de esa porción, porque el niño sólo indica cuántas porciones ha comido y el servidor multiplica directamente. Se descartaron guardar por 100 g y el modelo híbrido.  
+Ayuda de la IA: comparó las tres formas de guardar los hidratos y el coste de cálculo y redondeo de cada una para la pantalla de DKS-S3-04.
+
+2026-12-15 · #80 · Instantánea de la comida y límites de porciones  
+Abel decidió que cada línea de comida copie `foodId`, nombre, texto de porción, `carbsPerPortion`, las porciones y los gramos de hidratos calculados de esa línea, más el total de la comida, para que el historial no cambie al editar el catálogo. Las porciones admiten hasta 2 decimales entre 0,25 y 20; se rechazan 0, negativos, no numéricos y fuera de rango. El total conserva el decimal, redondeado a 2 decimales sólo para evitar errores de coma flotante.  
+Ayuda de la IA: propuso los campos de la instantánea y los límites a partir del caso de error de la issue.
