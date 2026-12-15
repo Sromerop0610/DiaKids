@@ -1,3 +1,4 @@
+import MealsPanel from "./MealsPanel.jsx";
 import ProfilesPanel from "./ProfilesPanel.jsx";
 
 export default function Dashboard({ user, onLogout }) {
@@ -25,6 +26,8 @@ export default function Dashboard({ user, onLogout }) {
       </section>
 
       <ProfilesPanel user={user} onLogout={onLogout} />
+
+      {user?.role === "nino" && <MealsPanel />}
     </div>
   );
 }
