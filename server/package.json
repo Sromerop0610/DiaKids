@@ -10,7 +10,8 @@
     "dev": "node --env-file=.env --watch src/server.js",
     "start": "node --env-file=.env src/server.js",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "seed:foods": "node --env-file-if-exists=.env scripts/seedFoods.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

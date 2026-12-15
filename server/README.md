@@ -20,86 +20,95 @@ Copia `.env.example` a `.env` y ajusta los valores. No versiones `.env`.
 | `JWT_EXPIRES_IN` | Duración del token; `1h` por defecto. |
 | `LINK_CODE_SECRET` | Secreto de al menos 16 caracteres para hashear los códigos de vinculación. |
 
-## Endpoint `POST /api/glucose`
+## Catálogo inicial de alimentos
 
-Registra una lectura manual de glucosa. Requiere `Authorization: Bearer <token>` con rol `nino` o `tutor`. El autor se obtiene del token; un `createdBy` enviado en el cuerpo se ignora.
+El catálogo vive en la colección `foods` y se carga con:
 
-El menor no envía `childProfileId`: el servidor usa el perfil vinculado a su cuenta. El tutor sí lo envía para elegir uno de los perfiles infantiles que tiene vinculados.
+```bash
+npm run seed:foods
+```
 
-| Campo | Tipo | Obligatorio | Descripción |
-| --- | --- | --- | --- |
-| `childProfileId` | `string` | Solo `tutor` | Identificador del perfil infantil vinculado. El menor no debe enviarlo; si lo envía, se ignora. |
-| `value` | `number` | Sí | Glucosa medida; número finito y positivo. No se convierten cadenas ni booleanos. |
-| `unit` | `string` | Sí | Unidad admitida: `mg/dL` o `mmol/L`. |
-| `measuredAt` | `string` | Sí | Fecha y hora en ISO 8601 con zona horaria, por ejemplo `2026-12-14T09:45:00.000Z`. |
+- Requiere `MONGODB_URI` en `server/.env`; el script asegura antes los índices del modelo.
+- Es idempotente: hace `upsert` por `slug` con `$setOnInsert`, así que repetirlo no duplica alimentos ni pisa una edición manual del catálogo.
+
+## API de alimentos y comidas
+
+Las rutas de esta sección exigen sesión (`Authorization: Bearer <token>`), aceptan los roles `nino` y `tutor`, y responden con `Cache-Control: no-store`. Los errores tienen la forma `{ "status": "error", "message": "…", "code": "…" }`; el `401` de sesión sólo lleva `status` y `message`.
+
+### `GET /api/foods`
+
+Devuelve el catálogo ordenado por comida (`desayuno`, `fruta`, `comida`, `merienda`) y, dentro de cada una, por nombre.
+
+```json
+{
+  "status": "ok",
+  "foods": [
+    {
+      "id": "…",
+      "slug": "leche-entera-vaso",
+      "name": "Leche entera",
+      "category": "desayuno",
+      "portionLabel": "1 vaso (200 ml)",
+      "carbsPerPortion": 10
+    }
+  ]
+}
+```
+
+- Sin sesión o con token no válido: `401`.
+- Catálogo vacío: `200` con `foods: []`.
+
+### `POST /api/meals`
+
+Guarda una comida con una instantánea de los alimentos usados.
+
+```json
+{
+  "childProfileId": "…",
+  "eatenAt": "2026-12-15T11:30:00.000Z",
+  "items": [{ "foodId": "…", "portions": 1.5 }]
+}
+```
+
+- `eatenAt`: fecha ISO-8601 con hora y zona horaria (`Z` o `±hh:mm`), no futura.
+- `items`: entre 1 y 30 líneas; `portions` es un número entre `0.25` y `20` (se redondea a 2 decimales).
+- `childProfileId`: lo envía el tutor para indicar el menor vinculado; el niño lo omite porque el servidor saca su perfil del token, y se rechaza si indica otro perfil.
+- Cada línea sólo aporta `foodId` y `portions`: `name`, `portionLabel` y `carbsPerPortion` se copian del catálogo del servidor. La línea guarda además `carbs` (porciones × hidratos por porción, redondeado a 2 decimales) y la comida guarda `totalCarbs` como suma de las líneas ya redondeadas. Si después se edita el alimento en el catálogo, la comida guardada no cambia.
 
 Respuesta `201`:
 
 ```json
 {
   "status": "ok",
-  "record": {
-    "id": "674000000000000000000001",
-    "childProfileId": "674000000000000000000002",
-    "createdBy": "674000000000000000000003",
-    "value": 120,
-    "unit": "mg/dL",
-    "measuredAt": "2026-12-14T09:45:00.000Z",
-    "createdAt": "2026-12-14T09:46:00.000Z"
+  "meal": {
+    "id": "…",
+    "childProfileId": "…",
+    "createdBy": "…",
+    "eatenAt": "2026-12-15T11:30:00.000Z",
+    "items": [
+      {
+        "foodId": "…",
+        "name": "Manzana",
+        "portionLabel": "1 manzana mediana (150 g)",
+        "carbsPerPortion": 15,
+        "portions": 1.5,
+        "carbs": 22.5
+      }
+    ],
+    "totalCarbs": 22.5,
+    "createdAt": "2026-12-15T12:00:00.000Z"
   }
 }
 ```
 
-Petición correcta de un tutor:
+- `401` sin sesión o con token no válido.
+- `403 NOT_AUTHORIZED` si el usuario no tiene el rol o el niño indica otro `childProfileId`.
+- `404 PROFILE_NOT_FOUND` si el tutor no tiene vínculo activo con el menor.
+- `400 INVALID_CHILD_PROFILE`, `400 INVALID_MEAL` o `400 UNKNOWN_FOOD` si falta un dato, no es válido o el alimento no está en el catálogo; en esos casos no se guarda nada.
 
-```bash
-curl -i -X POST http://localhost:3000/api/glucose \
-  -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $TOKEN_TUTOR" \
-  -d '{
-    "childProfileId": "674000000000000000000002",
-    "value": 120,
-    "unit": "mg/dL",
-    "measuredAt": "2026-12-14T09:45:00.000Z"
-  }'
-```
+### Fuente y criterio del catálogo
 
-Petición correcta del menor: sin `childProfileId`.
-
-```bash
-curl -i -X POST http://localhost:3000/api/glucose \
-  -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $TOKEN_NINO" \
-  -d '{
-    "value": 6.7,
-    "unit": "mmol/L",
-    "measuredAt": "2026-12-14T09:45:00.000Z"
-  }'
-```
-
-Petición incorrecta: `value` es booleano, no un número.
-
-```bash
-curl -i -X POST http://localhost:3000/api/glucose \
-  -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $TOKEN_NINO" \
-  -d '{
-    "value": true,
-    "unit": "mg/dL",
-    "measuredAt": "2026-12-14T09:45:00.000Z"
-  }'
-```
-
-Errores principales:
-
-| Estado | Código | Situación |
-| --- | --- | --- |
-| `400` | `INVALID_GLUCOSE_RECORD` | Falta un campo, el tutor no envía un `childProfileId` con formato válido, o el valor, la unidad o la fecha no son válidos. No se guarda nada. |
-| `401` | — | Falta el token o no es válido. |
-| `403` | — | El rol del token no es `nino` ni `tutor`. |
-| `404` | `PROFILE_NOT_FOUND` | El menor no tiene perfil vinculado a su cuenta, o el perfil del tutor no existe o no tiene vínculo activo. No se guarda nada. |
-
-No se han definido límites clínicos de glucosa. Este endpoint solo registra; no interpreta ni recomienda dosis. La consulta del historial (`GET /api/glucose`) queda para otra fase.
+Los 18 alimentos de `src/data/initialFoods.js` son **datos ficticios de prototipo**, inspirados en el orden de magnitud de las tablas públicas de raciones de hidratos (Fundación para la Diabetes, SED). No se copian de una tabla concreta y **no son de uso clínico** ni sirven para calcular dosis.
 
 ## Pruebas de integración con MongoDB
 

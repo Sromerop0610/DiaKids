@@ -43,6 +43,21 @@ describe("apiFetch", () => {
     });
   });
 
+  it("describe un error 5xx con un mensaje comprensible", async () => {
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({ message: "Error interno" }),
+    });
+
+    await expect(
+      apiFetch("/api/auth/login", { method: "POST" }),
+    ).rejects.toMatchObject({
+      message: "No se ha podido completar la operación. Inténtalo de nuevo.",
+      status: 500,
+    });
+  });
+
   it("notifica y elimina el token cuando una petición autenticada devuelve 401", async () => {
     localStorage.setItem("diakids_token", "tok-123");
     const listener = vi.fn();

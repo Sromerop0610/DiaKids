@@ -25,12 +25,19 @@ export default function TutorProfiles() {
   const [createError, setCreateError] = useState("");
   const [pending, setPending] = useState(null);
   const createErrorRef = useRef(null);
+  const loadErrorRef = useRef(null);
 
   useEffect(() => {
     if (createError) {
       createErrorRef.current?.focus();
     }
   }, [createError]);
+
+  useEffect(() => {
+    if (!loading && loadError) {
+      loadErrorRef.current?.focus();
+    }
+  }, [loading, loadError]);
 
   useEffect(() => {
     let active = true;
@@ -129,31 +136,38 @@ export default function TutorProfiles() {
       </p>
 
       <form className="auth-form" onSubmit={handleCreate} noValidate>
-        <label className="auth-label" htmlFor="child-nickname">
-          Apodo del perfil
-        </label>
-        <input
-          id="child-nickname"
-          name="nickname"
-          className="auth-input"
-          type="text"
-          value={nickname}
-          onChange={(event) => setNickname(event.target.value)}
-          maxLength={40}
-          autoComplete="off"
-          placeholder="Por ejemplo, Lucía…"
-          required
-        />
-        {createError && (
-          <p
-            className="auth-message auth-message--error"
-            role="alert"
-            ref={createErrorRef}
-            tabIndex={-1}
-          >
-            {createError}
-          </p>
-        )}
+        <div className="auth-field">
+          <label className="auth-label" htmlFor="child-nickname">
+            Apodo del perfil
+          </label>
+          <input
+            id="child-nickname"
+            name="nickname"
+            className="auth-input"
+            type="text"
+            value={nickname}
+            onChange={(event) => setNickname(event.target.value)}
+            maxLength={40}
+            autoComplete="off"
+            placeholder="Por ejemplo, Lucía…"
+            aria-invalid={Boolean(createError)}
+            aria-describedby={
+              createError ? "child-nickname-error" : undefined
+            }
+            required
+          />
+          {createError && (
+            <p
+              className="auth-message auth-message--error"
+              id="child-nickname-error"
+              role="alert"
+              ref={createErrorRef}
+              tabIndex={-1}
+            >
+              {createError}
+            </p>
+          )}
+        </div>
         <div className="auth-actions">
           <button type="submit" className="btn btn--primary" disabled={creating}>
             {creating ? "Creando…" : "Crear perfil"}
@@ -194,7 +208,12 @@ export default function TutorProfiles() {
         {loading && <p role="status">Cargando perfiles…</p>}
 
         {!loading && loadError && (
-          <div className="auth-message auth-message--error" role="alert">
+          <div
+            className="auth-message auth-message--error"
+            role="alert"
+            ref={loadErrorRef}
+            tabIndex={-1}
+          >
             <p>{loadError}</p>
             <button
               type="button"
