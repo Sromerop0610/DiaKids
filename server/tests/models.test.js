@@ -283,7 +283,7 @@ describe("ensureModelIndexes", () => {
 
     await ensureModelIndexes(database);
 
-    expect(MODEL_COLLECTIONS).toHaveLength(5);
+    expect(MODEL_COLLECTIONS).toHaveLength(6);
 
     for (const { name, indexes } of MODEL_COLLECTIONS) {
       expect(database.collection).toHaveBeenCalledWith(name);
