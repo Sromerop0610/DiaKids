@@ -27,7 +27,9 @@ export default function Dashboard({ user, onLogout }) {
 
       <ProfilesPanel user={user} onLogout={onLogout} />
 
-      {user?.role === "nino" && <MealsPanel />}
+      {(user?.role === "nino" || user?.role === "tutor") && (
+        <MealsPanel user={user} />
+      )}
     </div>
   );
 }

@@ -35,3 +35,7 @@ Ayuda de la IA: comparó las tres formas de identificar al menor y el coste de p
 2026-12-15 · #82 · Alcance y flujo del registro de comidas  
 Jesús eligió incluir en DKS-S3-04 tanto al niño/a como al tutor vinculado, con un selector intermedio para elegir al menor cuando el tutor tenga varios perfiles vinculados; el niño/a usa el perfil de su sesión. Se descartaron limitar la issue solo al niño/a y añadir la acción desde la lista de perfiles del tutor.  
 Ayuda de la IA: revisó `GET /api/foods`, `POST /api/meals`, `/api/profiles/me` y `/api/profiles/children`, y las decisiones de #80 sobre `childProfileId`.
+
+2026-12-15 · #82 · Cambio de menor y cargas independientes  
+Jesús decidió vaciar la selección de alimentos al cambiar de menor para evitar registrar una comida en el perfil equivocado, y cargar por separado los menores/perfil y el catálogo para que cada reintento repita solo la petición fallida. Se descartaron conservar la selección y la carga conjunta.  
+Ayuda de la IA: adaptó `MealsPanel`, sus estados de carga y las pruebas para cubrir ambos comportamientos.

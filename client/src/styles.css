@@ -765,6 +765,29 @@ h1[tabindex="-1"]:focus {
   max-width: 920px;
 }
 
+.meal-child-picker {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #d7e8e0;
+  border-radius: 16px;
+  background: #f8fcfa;
+}
+
+.meal-child-picker .auth-message,
+.meal-child-picker .profile-empty {
+  margin: 0;
+}
+
+.meal-child-field {
+  gap: 4px;
+}
+
+.meal-child-select {
+  width: 100%;
+  background-color: #fff;
+  color: #233d3a;
+}
+
 .meal-layout {
   display: grid;
   gap: 20px;
