@@ -11,6 +11,11 @@ const CHILD_ROLE = "nino";
 const GUARDIAN_ROLE = "tutor";
 const PROFILE_NOT_FOUND_MESSAGE = "Perfil no encontrado";
 
+// Fecha ISO-8601 con hora y zona horaria explícita (`Z` o `±hh:mm`).
+// Una fecha sin hora o sin zona no se interpreta con la zona del servidor.
+const ISO_DATE_TIME_PATTERN =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
 export class MealServiceError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -34,6 +39,39 @@ function toObjectId(value) {
 
 function invalidMeal() {
   return new MealServiceError(400, "INVALID_MEAL", "La comida no es válida");
+}
+
+function parseEatenAt(value) {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value;
+  }
+
+  if (typeof value !== "string" || !ISO_DATE_TIME_PATTERN.test(value)) {
+    return null;
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function serializeMeal(meal) {
+  return {
+    id: meal._id.toString(),
+    childProfileId: meal.childProfileId.toString(),
+    createdBy: meal.createdBy.toString(),
+    eatenAt: meal.eatenAt.toISOString(),
+    items: meal.items.map((item) => ({
+      foodId: item.foodId.toString(),
+      name: item.name,
+      portionLabel: item.portionLabel,
+      carbsPerPortion: item.carbsPerPortion,
+      portions: item.portions,
+      carbs: item.carbs,
+    })),
+    totalCarbs: meal.totalCarbs,
+    createdAt: meal.createdAt.toISOString(),
+  };
 }
 
 async function assertUserRole(users, userId, role) {
@@ -164,6 +202,11 @@ export async function createMeal({
     childProfileId,
   });
   const requestedItems = normalizeRequestedItems(items);
+  const eatenAtDate = parseEatenAt(eatenAt);
+
+  if (!eatenAtDate) {
+    throw invalidMeal();
+  }
 
   const uniqueFoodIds = [
     ...new Map(
@@ -207,7 +250,7 @@ export async function createMeal({
       ...buildMeal({
         childProfileId: ownerProfileId,
         createdBy: requesterObjectId,
-        eatenAt,
+        eatenAt: eatenAtDate,
         items: snapshotItems,
         now,
       }),

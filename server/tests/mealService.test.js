@@ -372,4 +372,29 @@ describe("servicio de comidas: datos no válidos", () => {
     ).rejects.toMatchObject({ status: 400, code: "INVALID_MEAL" });
     expect(context.meals.insertOne).not.toHaveBeenCalled();
   });
+
+  it("acepta eatenAt en ISO-8601 con zona y rechaza formatos sin hora o sin zona", async () => {
+    const context = createContext();
+    const meal = await createMealRequest(context, {
+      eatenAt: "2026-12-15T11:30:00.000Z",
+    });
+
+    expect(meal.eatenAt).toEqual(eatenAt);
+
+    for (const eatenAt of [
+      "2026-12-15",
+      "2026-12-15T11:30:00",
+      "2026-12-15 11:30:00Z",
+      "mañana",
+      1765798200000,
+      null,
+    ]) {
+      const invalidContext = createContext();
+
+      await expect(
+        createMealRequest(invalidContext, { eatenAt }),
+      ).rejects.toMatchObject({ status: 400, code: "INVALID_MEAL" });
+      expect(invalidContext.meals.insertOne).not.toHaveBeenCalled();
+    }
+  });
 });

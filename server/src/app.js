@@ -4,6 +4,7 @@ import { createHealthRoutes } from "./routes/healthRoutes.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
 import { createProfileRoutes } from "./routes/profileRoutes.js";
 import { createFoodRoutes } from "./routes/foodRoutes.js";
+import { createMealRoutes } from "./routes/mealRoutes.js";
 
 export function createApp(database) {
   const app = express();
@@ -13,6 +14,7 @@ export function createApp(database) {
   app.use("/api/auth", createAuthRoutes(database));
   app.use("/api/profiles", createProfileRoutes(database));
   app.use("/api/foods", createFoodRoutes(database));
+  app.use("/api/meals", createMealRoutes(database));
   app.use(notFound);
   app.use(errorHandler);
 
