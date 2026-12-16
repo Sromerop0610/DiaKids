@@ -77,8 +77,8 @@ integrationDescribe("servicio de lecturas de glucosa con MongoDB real", () => {
       requesterId: guardianId.toString(),
       requesterRole: "tutor",
       childProfileId: profileId.toString(),
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
       measuredAt,
       now,
     });
@@ -101,8 +101,8 @@ integrationDescribe("servicio de lecturas de glucosa con MongoDB real", () => {
     expect(storedGuardianRecord).toMatchObject({
       childProfileId: profileId,
       createdBy: guardianId,
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
       measuredAt,
       createdAt: now,
     });

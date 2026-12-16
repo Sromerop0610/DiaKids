@@ -2,9 +2,9 @@ import { ObjectId } from "mongodb";
 
 export const GLUCOSE_RECORD_COLLECTION = "glucoseRecords";
 
+// La unidad acordada para el proyecto es mg/dL (la habitual en España).
 export const GLUCOSE_UNITS = Object.freeze({
   MG_DL: "mg/dL",
-  MMOL_L: "mmol/L",
 });
 
 export const GLUCOSE_UNIT_VALUES = Object.freeze(Object.values(GLUCOSE_UNITS));

@@ -106,7 +106,7 @@ describe("createGlucoseRecord", () => {
       ...mocks,
       requesterId: guardianId.toString(),
       requesterRole: "tutor",
-      ...glucoseInput({ value: 6.7, unit: "mmol/L" }),
+      ...glucoseInput({ value: 140 }),
     });
 
     expect(mocks.guardianChildLinks.findOne).toHaveBeenCalledWith({
@@ -120,8 +120,8 @@ describe("createGlucoseRecord", () => {
     expect(record).toMatchObject({
       childProfileId,
       createdBy: guardianId,
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
     });
     expect(mocks.glucoseRecords.insertOne).toHaveBeenCalledOnce();
   });
@@ -294,7 +294,7 @@ describe("createGlucoseRecord", () => {
   });
 
   it("rechaza una unidad ausente o no admitida", async () => {
-    for (const unit of [undefined, null, "", "g/L", "MG/DL", 120]) {
+    for (const unit of [undefined, null, "", "g/L", "MG/DL", "mmol/L", 120]) {
       const mocks = buildMocks();
 
       await expect(

@@ -163,15 +163,15 @@ describe("POST /api/glucose", () => {
     const response = await postGlucose(
       app,
       tutorToken,
-      tutorBody({ value: 6.7, unit: "mmol/L" }),
+      tutorBody({ value: 140 }),
     );
 
     expect(response.status).toBe(201);
     expect(response.body.record).toMatchObject({
       childProfileId: childProfileId.toString(),
       createdBy: guardianId.toString(),
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
     });
     expect(database.collections.glucoseRecords.insertOne).toHaveBeenCalledOnce();
   });
@@ -206,6 +206,7 @@ describe("POST /api/glucose", () => {
       { value: true },
       { unit: null },
       { unit: "g/L" },
+      { unit: "mmol/L" },
       { measuredAt: null },
       { measuredAt: "no-es-una-fecha" },
       { measuredAt: "2026-12-14" },
