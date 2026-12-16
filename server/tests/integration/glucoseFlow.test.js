@@ -110,6 +110,20 @@ function postGlucose(token, body) {
   return call.send(body);
 }
 
+function getGlucose(token, childProfileId) {
+  const call = request(app).get("/api/glucose");
+
+  if (token) {
+    call.set(auth(token));
+  }
+
+  if (childProfileId !== undefined) {
+    call.query({ childProfileId });
+  }
+
+  return call;
+}
+
 async function countReadings(profileId) {
   return collections.glucoseRecords.countDocuments({
     childProfileId: new ObjectId(profileId),
@@ -213,6 +227,54 @@ integrationDescribe("lecturas de glucosa por HTTP con MongoDB real", () => {
     });
     expect(stored.measuredAt.toISOString()).toBe(MEASURED_AT);
     expect(await countReadings(profileId)).toBe(before + 1);
+  }, 20000);
+
+  it("consulta las lecturas como menor titular y como tutor vinculado, ordenadas por fecha", async () => {
+    const { tutor, child, profileId } = await createLinkedChild();
+
+    const older = await postGlucose(
+      child.token,
+      validBody({ value: 110, measuredAt: "2026-12-14T08:00:00.000Z" }),
+    );
+    const newer = await postGlucose(tutor.token, {
+      ...validBody({ value: 140, measuredAt: "2026-12-14T20:00:00.000Z" }),
+      childProfileId: profileId,
+    });
+
+    expect(older.status).toBe(201);
+    expect(newer.status).toBe(201);
+
+    const childList = await getGlucose(child.token);
+
+    expect(childList.status).toBe(200);
+    expect(childList.body.records.map((record) => record.id)).toEqual([
+      newer.body.record.id,
+      older.body.record.id,
+    ]);
+    expect(childList.body.records[0]).toMatchObject({
+      childProfileId: profileId,
+      createdBy: tutor.user.id,
+      value: 140,
+      unit: "mg/dL",
+    });
+
+    const tutorList = await getGlucose(tutor.token, profileId);
+
+    expect(tutorList.status).toBe(200);
+    expect(tutorList.body.records.map((record) => record.id)).toEqual([
+      newer.body.record.id,
+      older.body.record.id,
+    ]);
+
+    const otherTutor = await createUser("tutor");
+    const foreignList = await getGlucose(otherTutor.token, profileId);
+
+    expect(foreignList.status).toBe(404);
+    expect(foreignList.body.code).toBe("PROFILE_NOT_FOUND");
+
+    const anonymousList = await getGlucose(null, profileId);
+
+    expect(anonymousList.status).toBe(401);
   }, 20000);
 
   it("no permite que un menor registre en otro perfil aunque envíe su identificador", async () => {

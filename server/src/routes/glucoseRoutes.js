@@ -18,5 +18,12 @@ export function createGlucoseRoutes(database) {
     controller.create,
   );
 
+  router.get(
+    "/",
+    requireAuth,
+    requireRole("nino", "tutor"),
+    controller.list,
+  );
+
   return router;
 }

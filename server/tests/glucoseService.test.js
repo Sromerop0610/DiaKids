@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GUARDIAN_CHILD_LINK_STATUS } from "../src/models/guardianChildLink.js";
 import {
   createGlucoseRecord,
+  listGlucoseRecords,
   serializeGlucoseRecord,
 } from "../src/services/glucoseService.js";
 
@@ -31,7 +32,25 @@ function activeLink(overrides = {}) {
   };
 }
 
-function buildMocks({ profile = activeProfile(), link = null } = {}) {
+function storedRecord(overrides = {}) {
+  return {
+    _id: new ObjectId(),
+    childProfileId,
+    createdBy: childId,
+    value: 120,
+    unit: "mg/dL",
+    measuredAt,
+    createdAt: now,
+    ...overrides,
+  };
+}
+
+function buildMocks({ profile = activeProfile(), link = null, records = [] } = {}) {
+  const findCursor = {
+    sort: vi.fn().mockReturnThis(),
+    toArray: vi.fn().mockResolvedValue(records),
+  };
+
   return {
     childProfiles: {
       findOne: vi.fn().mockResolvedValue(profile),
@@ -41,6 +60,8 @@ function buildMocks({ profile = activeProfile(), link = null } = {}) {
     },
     glucoseRecords: {
       insertOne: vi.fn().mockResolvedValue({ insertedId: new ObjectId() }),
+      find: vi.fn().mockReturnValue(findCursor),
+      findCursor,
     },
   };
 }
@@ -381,5 +402,144 @@ describe("serializeGlucoseRecord", () => {
       measuredAt,
       createdAt: now,
     });
+  });
+});
+
+describe("listGlucoseRecords", () => {
+  it("devuelve las lecturas del menor titular ordenadas por fecha descendente", async () => {
+    const records = [
+      storedRecord({ value: 140 }),
+      storedRecord({ value: 110 }),
+    ];
+    const mocks = buildMocks({ records });
+
+    const result = await listGlucoseRecords({
+      ...mocks,
+      requesterId: childId.toString(),
+      requesterRole: "nino",
+    });
+
+    expect(mocks.childProfiles.findOne).toHaveBeenCalledWith({
+      userId: childId,
+    });
+    expect(mocks.guardianChildLinks.findOne).not.toHaveBeenCalled();
+    expect(mocks.glucoseRecords.find).toHaveBeenCalledWith({ childProfileId });
+    expect(mocks.glucoseRecords.findCursor.sort).toHaveBeenCalledWith({
+      measuredAt: -1,
+    });
+    expect(result).toEqual(records);
+  });
+
+  it("ignora el childProfileId ajeno enviado por el menor y lista las suyas", async () => {
+    const mocks = buildMocks({ records: [storedRecord()] });
+
+    const result = await listGlucoseRecords({
+      ...mocks,
+      requesterId: childId.toString(),
+      requesterRole: "nino",
+      childProfileId: new ObjectId().toString(),
+    });
+
+    expect(mocks.glucoseRecords.find).toHaveBeenCalledWith({ childProfileId });
+    expect(result).toHaveLength(1);
+  });
+
+  it("devuelve las lecturas a un tutor con vínculo activo", async () => {
+    const mocks = buildMocks({
+      link: activeLink(),
+      records: [storedRecord({ createdBy: guardianId })],
+    });
+
+    const result = await listGlucoseRecords({
+      ...mocks,
+      requesterId: guardianId.toString(),
+      requesterRole: "tutor",
+      childProfileId: childProfileId.toString(),
+    });
+
+    expect(mocks.guardianChildLinks.findOne).toHaveBeenCalledWith({
+      guardianId,
+      childProfileId,
+      status: GUARDIAN_CHILD_LINK_STATUS.ACTIVE,
+    });
+    expect(mocks.glucoseRecords.find).toHaveBeenCalledWith({ childProfileId });
+    expect(result).toHaveLength(1);
+  });
+
+  it("rechaza a un tutor sin vínculo activo sin consultar las lecturas", async () => {
+    const mocks = buildMocks({ link: null });
+
+    await expect(
+      listGlucoseRecords({
+        ...mocks,
+        requesterId: guardianId.toString(),
+        requesterRole: "tutor",
+        childProfileId: childProfileId.toString(),
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: "PROFILE_NOT_FOUND",
+    });
+
+    expect(mocks.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("rechaza a un tutor sin childProfileId o con formato inválido sin consultar MongoDB", async () => {
+    const mocks = buildMocks();
+
+    for (const invalidChildProfileId of [undefined, null, "", "no-es-un-id"]) {
+      await expect(
+        listGlucoseRecords({
+          ...mocks,
+          requesterId: guardianId.toString(),
+          requesterRole: "tutor",
+          childProfileId: invalidChildProfileId,
+        }),
+      ).rejects.toMatchObject({
+        status: 400,
+        code: "INVALID_GLUCOSE_RECORD",
+      });
+    }
+
+    expect(mocks.guardianChildLinks.findOne).not.toHaveBeenCalled();
+    expect(mocks.childProfiles.findOne).not.toHaveBeenCalled();
+    expect(mocks.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("rechaza a un menor sin perfil propio sin consultar las lecturas", async () => {
+    const mocks = buildMocks({ profile: null });
+
+    await expect(
+      listGlucoseRecords({
+        ...mocks,
+        requesterId: otherUserId.toString(),
+        requesterRole: "nino",
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      code: "PROFILE_NOT_FOUND",
+    });
+
+    expect(mocks.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("rechaza un rol no admitido antes de consultar MongoDB", async () => {
+    const mocks = buildMocks();
+
+    await expect(
+      listGlucoseRecords({
+        ...mocks,
+        requesterId: otherUserId.toString(),
+        requesterRole: "admin",
+        childProfileId: childProfileId.toString(),
+      }),
+    ).rejects.toMatchObject({
+      status: 403,
+      code: "NOT_AUTHORIZED",
+    });
+
+    expect(mocks.guardianChildLinks.findOne).not.toHaveBeenCalled();
+    expect(mocks.childProfiles.findOne).not.toHaveBeenCalled();
+    expect(mocks.glucoseRecords.find).not.toHaveBeenCalled();
   });
 });

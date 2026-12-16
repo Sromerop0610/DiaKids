@@ -50,11 +50,37 @@ function activeLink(overrides = {}) {
   };
 }
 
+function storedRecord(overrides = {}) {
+  return {
+    _id: new ObjectId(),
+    childProfileId,
+    createdBy: childId,
+    value: 120,
+    unit: "mg/dL",
+    measuredAt: new Date("2026-12-14T09:45:00.000Z"),
+    createdAt: new Date("2026-12-14T09:46:00.000Z"),
+    ...overrides,
+  };
+}
+
 function createDatabase({
   profile = activeProfile(),
   link = activeLink(),
+  records = [
+    storedRecord({
+      value: 140,
+      createdBy: guardianId,
+      measuredAt: new Date("2026-12-14T20:00:00.000Z"),
+      createdAt: new Date("2026-12-14T20:01:00.000Z"),
+    }),
+    storedRecord(),
+  ],
   glucoseRecords = {
     insertOne: vi.fn().mockResolvedValue({ insertedId: new ObjectId() }),
+    find: vi.fn().mockReturnValue({
+      sort: vi.fn().mockReturnThis(),
+      toArray: vi.fn().mockResolvedValue(records),
+    }),
   },
 } = {}) {
   const collections = {
@@ -99,6 +125,20 @@ function postGlucose(app, token, body) {
     .post("/api/glucose")
     .set("Authorization", `Bearer ${token}`)
     .send(body);
+}
+
+function getGlucose(app, token, childProfileId) {
+  const call = request(app).get("/api/glucose");
+
+  if (token) {
+    call.set("Authorization", `Bearer ${token}`);
+  }
+
+  if (childProfileId !== undefined) {
+    call.query({ childProfileId });
+  }
+
+  return call;
 }
 
 describe("POST /api/glucose", () => {
@@ -283,6 +323,127 @@ describe("POST /api/glucose", () => {
       expect(
         database.collections.glucoseRecords.insertOne,
       ).not.toHaveBeenCalled();
+    }
+  });
+});
+
+describe("GET /api/glucose", () => {
+  it("responde 401 sin token y no consulta las lecturas", async () => {
+    const database = createDatabase();
+    const app = createApp(database);
+
+    const response = await getGlucose(app, null);
+
+    expect(response.status).toBe(401);
+    expect(response.body.status).toBe("error");
+    expect(database.collections.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("responde 403 si el rol no está autorizado", async () => {
+    const database = createDatabase();
+    const app = createApp(database);
+
+    const response = await getGlucose(app, adminToken);
+
+    expect(response.status).toBe(403);
+    expect(response.body.status).toBe("error");
+    expect(database.collections.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("devuelve las lecturas del menor titular serializadas y ordenadas por fecha", async () => {
+    const database = createDatabase();
+    const app = createApp(database);
+
+    const response = await getGlucose(app, childToken);
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("ok");
+    expect(response.body.records).toHaveLength(2);
+    expect(response.body.records[0]).toMatchObject({
+      childProfileId: childProfileId.toString(),
+      createdBy: guardianId.toString(),
+      value: 140,
+      unit: "mg/dL",
+      measuredAt: "2026-12-14T20:00:00.000Z",
+    });
+    expect(response.body.records[0]).not.toHaveProperty("_id");
+    expect(database.collections.glucoseRecords.find).toHaveBeenCalledWith({
+      childProfileId,
+    });
+    expect(database.collections.childProfiles.findOne).toHaveBeenCalledWith({
+      userId: childId,
+    });
+  });
+
+  it("un menor ignora el childProfileId enviado y consulta las suyas", async () => {
+    const database = createDatabase();
+    const app = createApp(database);
+
+    const response = await getGlucose(
+      app,
+      childToken,
+      new ObjectId().toString(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(database.collections.glucoseRecords.find).toHaveBeenCalledWith({
+      childProfileId,
+    });
+  });
+
+  it("devuelve las lecturas a un tutor con vínculo activo", async () => {
+    const database = createDatabase({ link: activeLink() });
+    const app = createApp(database);
+
+    const response = await getGlucose(
+      app,
+      tutorToken,
+      childProfileId.toString(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body.records).toHaveLength(2);
+    expect(database.collections.glucoseRecords.find).toHaveBeenCalledWith({
+      childProfileId,
+    });
+  });
+
+  it("responde 404 a un tutor sin vínculo activo y no consulta nada", async () => {
+    const database = createDatabase({ link: null });
+    const app = createApp(database);
+
+    const response = await getGlucose(
+      app,
+      otherTutorToken,
+      childProfileId.toString(),
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe("PROFILE_NOT_FOUND");
+    expect(database.collections.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("responde 404 a un menor sin perfil propio", async () => {
+    const database = createDatabase({ profile: null });
+    const app = createApp(database);
+
+    const response = await getGlucose(app, otherChildToken);
+
+    expect(response.status).toBe(404);
+    expect(response.body.code).toBe("PROFILE_NOT_FOUND");
+    expect(database.collections.glucoseRecords.find).not.toHaveBeenCalled();
+  });
+
+  it("responde 400 a un tutor sin childProfileId o con formato inválido", async () => {
+    for (const sentChildProfileId of [undefined, "", "no-es-un-id"]) {
+      const database = createDatabase();
+      const app = createApp(database);
+
+      const response = await getGlucose(app, tutorToken, sentChildProfileId);
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_GLUCOSE_RECORD");
+      expect(database.collections.glucoseRecords.find).not.toHaveBeenCalled();
     }
   });
 });

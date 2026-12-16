@@ -62,6 +62,48 @@ export function serializeGlucoseRecord(record) {
   };
 }
 
+// Resuelve el perfil infantil autorizado para el usuario autenticado.
+// El menor solo puede acceder a su propio perfil (se deduce de su cuenta);
+// el tutor debe aportar el childProfileId y tener un vínculo activo con él.
+async function resolveAuthorizedChildProfile({
+  childProfiles,
+  guardianChildLinks,
+  requesterId,
+  requesterRole,
+  childProfileId,
+}) {
+  if (requesterRole === CHILD_ROLE) {
+    // El perfil del menor se deduce de su cuenta; no se acepta uno del cliente.
+    return getOwnChildProfile({
+      childProfiles,
+      childUserId: requesterId,
+    });
+  }
+
+  if (requesterRole === GUARDIAN_ROLE) {
+    const profileId = toObjectId(childProfileId);
+
+    if (!profileId) {
+      throw new GlucoseServiceError(
+        400,
+        "INVALID_GLUCOSE_RECORD",
+        "childProfileId no es válido.",
+      );
+    }
+
+    // Reutiliza la autorización de perfiles: tutor con vínculo activo.
+    return getChildProfile({
+      childProfiles,
+      guardianChildLinks,
+      requesterId,
+      requesterRole,
+      profileId,
+    });
+  }
+
+  throw new GlucoseServiceError(403, "NOT_AUTHORIZED", "No autorizado");
+}
+
 export async function createGlucoseRecord({
   childProfiles,
   guardianChildLinks,
@@ -74,36 +116,13 @@ export async function createGlucoseRecord({
   measuredAt,
   now = new Date(),
 }) {
-  let profile;
-
-  if (requesterRole === CHILD_ROLE) {
-    // El perfil del menor se deduce de su cuenta; no se acepta uno del cliente.
-    profile = await getOwnChildProfile({
-      childProfiles,
-      childUserId: requesterId,
-    });
-  } else if (requesterRole === GUARDIAN_ROLE) {
-    const profileId = toObjectId(childProfileId);
-
-    if (!profileId) {
-      throw new GlucoseServiceError(
-        400,
-        "INVALID_GLUCOSE_RECORD",
-        "childProfileId no es válido.",
-      );
-    }
-
-    // Reutiliza la autorización de perfiles: tutor con vínculo activo.
-    profile = await getChildProfile({
-      childProfiles,
-      guardianChildLinks,
-      requesterId,
-      requesterRole,
-      profileId,
-    });
-  } else {
-    throw new GlucoseServiceError(403, "NOT_AUTHORIZED", "No autorizado");
-  }
+  const profile = await resolveAuthorizedChildProfile({
+    childProfiles,
+    guardianChildLinks,
+    requesterId,
+    requesterRole,
+    childProfileId,
+  });
 
   // El autor sale del usuario autenticado, nunca de un `createdBy` del cliente.
   const authorId = toObjectId(requesterId);
@@ -134,4 +153,27 @@ export async function createGlucoseRecord({
   await glucoseRecords.insertOne(record);
 
   return record;
+}
+
+export async function listGlucoseRecords({
+  childProfiles,
+  guardianChildLinks,
+  glucoseRecords,
+  requesterId,
+  requesterRole,
+  childProfileId,
+}) {
+  const profile = await resolveAuthorizedChildProfile({
+    childProfiles,
+    guardianChildLinks,
+    requesterId,
+    requesterRole,
+    childProfileId,
+  });
+
+  // Últimas lecturas primero; el índice por perfil y fecha cubre la consulta.
+  return glucoseRecords
+    .find({ childProfileId: profile._id })
+    .sort({ measuredAt: -1 })
+    .toArray();
 }
