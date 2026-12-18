@@ -586,6 +586,11 @@ h1[tabindex="-1"]:focus {
   background: #e0efe8;
 }
 
+.btn--ghost:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
 .auth-message {
   margin: 0;
   padding: 10px 12px;
@@ -746,15 +751,247 @@ h1[tabindex="-1"]:focus {
   outline-offset: 2px;
 }
 
+.auth-message--success:focus {
+  outline-color: #386e5b;
+}
+
 .btn:focus-visible {
   outline: 3px solid #1f5f4a;
   outline-offset: 2px;
+}
+
+/* Comidas */
+.meal-card {
+  max-width: 920px;
+}
+
+.meal-child-picker {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #d7e8e0;
+  border-radius: 16px;
+  background: #f8fcfa;
+}
+
+.meal-child-picker .auth-message,
+.meal-child-picker .profile-empty {
+  margin: 0;
+}
+
+.meal-child-field {
+  gap: 4px;
+}
+
+.meal-child-select {
+  width: 100%;
+  background-color: #fff;
+  color: #233d3a;
+}
+
+.meal-layout {
+  display: grid;
+  gap: 20px;
+  margin-top: 18px;
+}
+
+.meal-category + .meal-category {
+  margin-top: 20px;
+}
+
+.meal-category__title {
+  margin: 0;
+  color: #244b43;
+  font-family: "Nunito", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.meal-foods {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal-food {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #e3eee9;
+  border-radius: 14px;
+  background: #f8fcfa;
+}
+
+.meal-food__info {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.meal-food__name {
+  margin: 0;
+  color: #244b43;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meal-food__portion,
+.meal-food__carbs {
+  margin: 3px 0 0;
+  color: #5c716b;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.meal-food__carbs {
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-food__add {
+  flex: 0 0 auto;
+  min-width: 96px;
+}
+
+.meal-summary {
+  align-self: start;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #d7e8e0;
+  border-radius: 18px;
+  background: #f8fcfa;
+}
+
+.meal-summary .auth-hint {
+  margin: 6px 0 0;
+}
+
+.meal-selected {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal-selected-item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e3eee9;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.meal-selected-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.meal-selected-item__name {
+  margin: 0;
+  color: #244b43;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meal-remove {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.meal-remove:hover:not(:disabled) {
+  background: #fff0ed;
+  border-color: #e7c3bd;
+  color: #8f3f39;
+}
+
+.meal-portions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.meal-step {
+  min-width: 44px;
+  padding: 8px;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.meal-portions__input {
+  width: 84px;
+  min-width: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-selected-item__carbs {
+  margin: 6px 0 0;
+  color: #386e5b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-selected-item .auth-field-error {
+  margin-top: 6px;
+}
+
+.meal-total {
+  margin: 14px 0 12px;
+  color: #244b43;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-total strong {
+  font-weight: 700;
+}
+
+.meal-success {
+  margin-bottom: 16px;
+}
+
+.meal-confirm-error {
+  margin-bottom: 12px;
+}
+
+.meal-confirm {
+  width: 100%;
+}
+
+.meal-profile-empty,
+.meal-empty-catalog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.meal-profile-empty p,
+.meal-empty-catalog p {
+  margin: 0;
 }
 
 @media (min-width: 720px) {
   .profile-code__value {
     font-size: 1.6rem;
     letter-spacing: 0.18em;
+  }
+
+  .meal-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
   }
 }
 

@@ -31,3 +31,11 @@ Ayuda de la IA: propuso los campos de la instantánea y los límites a partir de
 2026-12-15 · #80 · Quién crea comidas y cómo llega el menor  
 Abel eligió que puedan crear comidas el menor titular y el tutor con vínculo activo, porque con niños pequeños a veces apunta la comida el padre, y que cada comida guarde por separado `childProfileId` y `createdBy`. Si pide un niño, el servidor saca su perfil del token y rechaza un `childProfileId` que no sea el suyo; si pide un tutor, manda `childProfileId` y el servidor exige vínculo activo en `guardianChildLinks`. Se descartaron el id uniforme para todos y dos rutas separadas por rol. Se usa `childProfileId`, como en el resto de modelos.  
 Ayuda de la IA: comparó las tres formas de identificar al menor y el coste de permisos y pruebas de cada una para la pantalla de DKS-S3-04.
+
+2026-12-15 · #82 · Alcance y flujo del registro de comidas  
+Jesús eligió incluir en DKS-S3-04 tanto al niño/a como al tutor vinculado, con un selector intermedio para elegir al menor cuando el tutor tenga varios perfiles vinculados; el niño/a usa el perfil de su sesión. Se descartaron limitar la issue solo al niño/a y añadir la acción desde la lista de perfiles del tutor.  
+Ayuda de la IA: revisó `GET /api/foods`, `POST /api/meals`, `/api/profiles/me` y `/api/profiles/children`, y las decisiones de #80 sobre `childProfileId`.
+
+2026-12-15 · #82 · Cambio de menor y cargas independientes  
+Jesús decidió vaciar la selección de alimentos al cambiar de menor para evitar registrar una comida en el perfil equivocado, y cargar por separado los menores/perfil y el catálogo para que cada reintento repita solo la petición fallida. Se descartaron conservar la selección y la carga conjunta.  
+Ayuda de la IA: adaptó `MealsPanel`, sus estados de carga y las pruebas para cubrir ambos comportamientos.
