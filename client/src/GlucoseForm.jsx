@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { apiFetch } from "./api.js";
 
+// La unidad acordada para el proyecto es mg/dL (la habitual en España).
 const units = [
   { value: "mg/dL", label: "mg/dL (miligramos por decilitro)" },
-  { value: "mmol/L", label: "mmol/L (milimoles por litro)" },
 ];
 
 const defaultUnit = units[0].value;

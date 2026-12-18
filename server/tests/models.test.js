@@ -99,7 +99,7 @@ describe("modelos de lecturas de glucosa", () => {
   });
 
   it("admite las unidades de medida previstas", () => {
-    expect(GLUCOSE_UNIT_VALUES).toEqual(["mg/dL", "mmol/L"]);
+    expect(GLUCOSE_UNIT_VALUES).toEqual(["mg/dL"]);
   });
 
   it("crea la lectura con identificador, referencias, valor y fecha", () => {
@@ -149,7 +149,7 @@ describe("modelos de lecturas de glucosa", () => {
       measuredAt: new Date("2026-12-14T09:30:00.000Z"),
     };
 
-    for (const unit of [undefined, "", "g/L"]) {
+    for (const unit of [undefined, "", "g/L", "mmol/L"]) {
       expect(() => buildGlucoseRecord({ ...base, unit })).toThrow(TypeError);
     }
   });
@@ -158,8 +158,8 @@ describe("modelos de lecturas de glucosa", () => {
     const base = {
       childProfileId: new ObjectId(),
       createdBy: new ObjectId(),
-      value: 6.7,
-      unit: "mmol/L",
+      value: 120,
+      unit: "mg/dL",
       measuredAt: new Date("2026-12-14T09:30:00.000Z"),
     };
 

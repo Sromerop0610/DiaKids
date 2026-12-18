@@ -188,7 +188,7 @@ integrationDescribe("lecturas de glucosa por HTTP con MongoDB real", () => {
     const before = await countReadings(profileId);
 
     const response = await postGlucose(tutor.token, {
-      ...validBody({ value: 6.7, unit: "mmol/L" }),
+      ...validBody({ value: 140 }),
       childProfileId: profileId,
     });
 
@@ -196,8 +196,8 @@ integrationDescribe("lecturas de glucosa por HTTP con MongoDB real", () => {
     expect(response.body.record).toMatchObject({
       childProfileId: profileId,
       createdBy: tutor.user.id,
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
       measuredAt: MEASURED_AT,
     });
 
@@ -208,8 +208,8 @@ integrationDescribe("lecturas de glucosa por HTTP con MongoDB real", () => {
     expect(stored).toMatchObject({
       childProfileId: new ObjectId(profileId),
       createdBy: new ObjectId(tutor.user.id),
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
     });
     expect(stored.measuredAt.toISOString()).toBe(MEASURED_AT);
     expect(await countReadings(profileId)).toBe(before + 1);
@@ -320,7 +320,7 @@ integrationDescribe("lecturas de glucosa por HTTP con MongoDB real", () => {
   it("rechaza unidades ausentes o no admitidas sin guardar", async () => {
     const { child, profileId } = await createLinkedChild();
     const before = await countReadings(profileId);
-    const invalidUnits = [undefined, "", "g/L", "MG/DL", 120];
+    const invalidUnits = [undefined, "", "g/L", "MG/DL", "mmol/L", 120];
 
     for (const unit of invalidUnits) {
       const body = validBody({ unit });

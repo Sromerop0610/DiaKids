@@ -329,7 +329,7 @@ integrationDescribe("flujo de perfiles con MongoDB real", () => {
     const tutorResponse = await request(app)
       .post("/api/glucose")
       .set(auth(tutor.token))
-      .send({ ...tutorBody, value: 6.7, unit: "mmol/L" });
+      .send({ ...tutorBody, value: 140 });
 
     expect(tutorResponse.status).toBe(201);
     expect(tutorResponse.body.record.childProfileId).toBe(profileId);

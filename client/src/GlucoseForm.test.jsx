@@ -96,8 +96,8 @@ describe("formulario de glucosa del tutor", () => {
     expect(profileSelect).toHaveValue("profile-1");
 
     await user.selectOptions(profileSelect, "profile-2");
-    await user.type(screen.getByLabelText(/^valor$/i), "6.7");
-    await user.selectOptions(screen.getByLabelText(/^unidad$/i), "mmol/L");
+    await user.type(screen.getByLabelText(/^valor$/i), "140");
+    await user.selectOptions(screen.getByLabelText(/^unidad$/i), "mg/dL");
     fireEvent.change(screen.getByLabelText(/fecha y hora/i), {
       target: { value: "2026-12-14T09:45" },
     });
@@ -109,8 +109,8 @@ describe("formulario de glucosa del tutor", () => {
 
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       childProfileId: "profile-2",
-      value: 6.7,
-      unit: "mmol/L",
+      value: 140,
+      unit: "mg/dL",
       measuredAt: new Date("2026-12-14T09:45").toISOString(),
     });
   });
