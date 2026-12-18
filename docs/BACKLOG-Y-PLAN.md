@@ -107,21 +107,21 @@ Los detalles de cada historia siguen el formato de la plantilla **Funcionalidad*
 ### Sprint 4 · Parámetros del tutor y cálculo seguro
 
 #### DKS-S4-01 · Configurar parámetros por perfil infantil
-- **Responsable:** Abel · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
+- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
 - **Quién / qué:** Un tutor autorizado necesita configurar los parámetros de cálculo del menor a su cargo.
 - **Aceptación:** Parámetros ligados a un menor; solo tutores vinculados pueden crear/editar; cada cambio conserva autor y fecha/versión; unidades y campos se validan en servidor.
 - **Error:** Un menor ajeno, datos incompletos o valores inválidos no producen cambios.
 - **Dependencias:** DKS-S2-03. **Estimación:** 3–4 h.
 
 #### DKS-S4-02 · Acordar y probar la regla de cálculo antes de implementarla
-- **Responsable:** Dayron · **Prioridad:** bloqueante para el cálculo · **Etiqueta:** `security`
+- **Responsable:** Sara · **Prioridad:** bloqueante para el cálculo · **Etiqueta:** `security`
 - **Quién / qué:** El equipo necesita una regla explícita y verificable para que la aplicación no invente una dosis.
 - **Aceptación:** Product Owner y equipo documentan la fórmula, unidades, límites y fuente profesional fiable; hay casos de prueba revisados independientemente; no se habilita el cálculo con datos clínicos reales antes de esa revisión.
 - **Error:** Si faltan parámetros o hay unidades incompatibles, se detiene el cálculo y se explica qué falta; nunca se ofrece una cifra por defecto.
-- **Dependencias:** DKS-S4-01. **Decisión obligatoria:** no asumir factores ni valores médicos desde el código o esta planificación. **Estimación:** 2–4 h de investigación y validación del equipo.
+- **Dependencias:** DKS-S4-01. **Decisión obligatoria:** no asumir factores ni valores médicos desde el código o esta planificación. **Estimación:** 2 h de investigación y validación documentada.
 
 #### DKS-S4-03 · Implementar el servicio de cálculo aprobado
-- **Responsable:** Dayron · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
+- **Responsable:** Abel · **Prioridad:** MUST · **Etiqueta:** `feature`, `security`
 - **Quién / qué:** El niño/a necesita que el servidor calcule usando únicamente la regla y parámetros acordados por el equipo.
 - **Aceptación:** El cálculo usa la versión de parámetros del menor; la lógica está aislada y tiene pruebas con casos de referencia revisados; el servidor valida unidades, límites y permiso, y no acepta una cifra calculada por el navegador como resultado válido.
 - **Error:** Sin parámetros, con configuración desactualizada o datos fuera de los límites acordados, rechaza el cálculo y no devuelve una dosis parcial ni por defecto.
@@ -129,18 +129,18 @@ Los detalles de cada historia siguen el formato de la plantilla **Funcionalidad*
 - **Estimación:** 3–4 h tras validar la regla.
 
 #### DKS-S4-04 · Mostrar el flujo visual de cálculo al menor
-- **Responsable:** Sara · **Prioridad:** MUST · **Etiqueta:** `feature`
+- **Responsable:** Dayron · **Prioridad:** MUST · **Etiqueta:** `feature`
 - **Quién / qué:** El niño/a necesita introducir los datos acordados y revisar el resultado de forma clara antes de confirmarlo.
 - **Aceptación:** Interfaz paso a paso, unidades visibles, resumen de entradas y parámetros utilizados; no se presenta la cifra como diagnóstico ni recomendación médica.
 - **Error:** Si faltan datos, el servidor no está disponible o rechaza el cálculo, no se muestra un resultado anterior como si fuera actual.
-- **Dependencias:** DKS-S4-03. **Estimación:** 3–4 h.
+- **Dependencias:** DKS-S4-03 (se puede adelantar con mocks tras acordar el contrato). **Estimación:** 2–3 h.
 
 #### DKS-S4-05 · Confirmar y guardar el cálculo en el historial
-- **Responsable:** Jesús · **Prioridad:** MUST · **Etiqueta:** `feature`, `quality`
+- **Responsable:** Sara (UI de confirmación/cancelación y tests) + Dayron (endpoint de guardado en historial sin duplicados) · **Prioridad:** MUST · **Etiqueta:** `feature`, `quality`
 - **Quién / qué:** El usuario necesita decidir explícitamente si guardar el cálculo realizado.
 - **Aceptación:** No se guarda antes de confirmación; al confirmar se conserva el menor, autor, fecha, entradas y versión de parámetros/regla aplicada; los tests verifican la cancelación y el guardado.
 - **Error:** Si el guardado falla, no se anuncia éxito ni se duplica automáticamente el registro al reintentar.
-- **Dependencias:** DKS-S4-04. **Estimación:** 2–4 h.
+- **Dependencias:** Contrato JSON acordado (el endpoint y la UI se pueden desarrollar en paralelo con mocks). **Estimación:** 1–2 h cada parte (3–4 h en total).
 
 ### Sprint 5 · Historial y supervisión del tutor
 
